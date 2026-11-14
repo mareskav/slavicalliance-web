@@ -32,6 +32,7 @@ type ManualResultRequestBody = {
   maxBodyVKole?: unknown
   tip56Question?: unknown
   pub?: unknown
+  leagueName?: unknown
   note?: unknown
 }
 
@@ -115,9 +116,15 @@ const validateManualResultInput = (body: ManualResultRequestBody): ValidationRes
   const pub = typeof body.pub === "string" && body.pub.trim() ? body.pub.trim() : null
   const note = typeof body.note === "string" && body.note.trim() ? body.note.trim() : null
 
+  const leagueName =
+    typeof body.leagueName === "string" && body.leagueName.trim() ? body.leagueName.trim().replace(/\s+/g, " ") : null
+  if (leagueName && leagueName.length > 120) {
+    return { ok: false, error: "League name is too long." }
+  }
+
   return {
     ok: true,
-    value: { teamId, teamName, quizDate: body.quizDate, orderInQuiz, points, doplnovacek, clenu, maxBodyVKole, tip56Question, pub, note }
+    value: { teamId, teamName, quizDate: body.quizDate, orderInQuiz, points, doplnovacek, clenu, maxBodyVKole, tip56Question, pub, leagueName, note }
   }
 }
 
@@ -224,6 +231,7 @@ export const onRequestPatch = async ({ env, request, waitUntil }: Context) => {
       maxBodyVKole: body.maxBodyVKole,
       tip56Question: body.tip56Question,
       pub: body.pub,
+      leagueName: body.leagueName,
       note: body.note
     }
 
@@ -242,6 +250,7 @@ export const onRequestPatch = async ({ env, request, waitUntil }: Context) => {
         maxBodyVKole: partial.maxBodyVKole,
         tip56Question: partial.tip56Question,
         pub: partial.pub,
+        leagueName: partial.leagueName,
         note: partial.note
       })
 
@@ -293,6 +302,8 @@ export const onRequestPatch = async ({ env, request, waitUntil }: Context) => {
             : Number(partial.maxBodyVKole),
       tip56Question: typeof partial.tip56Question === "boolean" ? partial.tip56Question : undefined,
       pub: typeof partial.pub === "string" ? partial.pub.trim() || null : undefined,
+      leagueName:
+        typeof partial.leagueName === "string" ? partial.leagueName.trim().replace(/\s+/g, " ") || null : undefined,
       note: typeof partial.note === "string" ? partial.note.trim() || null : undefined
     })
 

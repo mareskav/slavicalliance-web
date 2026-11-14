@@ -284,8 +284,21 @@ const manualResultColumns = `
   max_body_v_kole,
   tip_56_question,
   pub,
+  league_name,
   note,
   status,
+  exists (
+    select 1 from public.quiz_results scraped
+    where scraped.team_name = public.quiz_manual_results.team_name
+      and scraped.team_id is not distinct from public.quiz_manual_results.team_id
+      and scraped.quiz_date::date = public.quiz_manual_results.quiz_date::date
+      and (
+        public.quiz_manual_results.pub is null
+        or scraped.pub is null
+        or lower(trim(regexp_replace(trim(scraped.pub), '[[:space:]]+(PO|ÚT|ST|ČT|PÁ|SO|NE)$', '')))
+          = lower(trim(regexp_replace(trim(public.quiz_manual_results.pub), '[[:space:]]+(PO|ÚT|ST|ČT|PÁ|SO|NE)$', '')))
+      )
+  ) as superseded_by_scraped,
   submitted_by,
   submitted_at,
   updated_at
@@ -303,8 +316,10 @@ const mapManualResultRow = (row) => ({
   maxBodyVKole: row.max_body_v_kole === null ? null : Number(row.max_body_v_kole),
   tip56Question: row.tip_56_question === "1",
   pub: row.pub,
+  leagueName: row.league_name ?? null,
   note: row.note,
   status: row.status,
+  supersededByScraped: row.superseded_by_scraped === true,
   submittedBy: row.submitted_by,
   submittedAt: row.submitted_at.toISOString(),
   updatedAt: row.updated_at.toISOString(),
@@ -392,9 +407,15 @@ const validateManualResultInput = (body) => {
   const pub = typeof body.pub === "string" && body.pub.trim() ? body.pub.trim() : null
   const note = typeof body.note === "string" && body.note.trim() ? body.note.trim() : null
 
+  const leagueName =
+    typeof body.leagueName === "string" && body.leagueName.trim() ? body.leagueName.trim().replace(/\s+/g, " ") : null
+  if (leagueName && leagueName.length > 120) {
+    return { ok: false, error: "League name is too long." }
+  }
+
   return {
     ok: true,
-    value: { teamId, teamName, quizDate: body.quizDate, orderInQuiz, points, doplnovacek, clenu, maxBodyVKole, tip56Question, pub, note },
+    value: { teamId, teamName, quizDate: body.quizDate, orderInQuiz, points, doplnovacek, clenu, maxBodyVKole, tip56Question, pub, leagueName, note },
   }
 }
 
@@ -539,6 +560,10 @@ const handleLocalApi = async (request, response, pathname) => {
           from public.quiz_results
           union
           select nullif(trim(pub_name), '') from public.quiz_pub_reservations
+          union
+          select nullif(trim(regexp_replace(trim(pub), '[[:space:]]+(PO|ÚT|ST|ČT|PÁ|SO|NE)$', '')), '')
+          from public.quiz_manual_results
+          where status <> 'rejected'
         ) names
         where pub_name is not null
           and pub_name <> all($1::text[])
@@ -551,6 +576,39 @@ const handleLocalApi = async (request, response, pathname) => {
     } catch (error) {
       console.error("pub-names GET error:", error)
       json(response, { error: "Failed to load pub names." }, { status: 500 })
+    }
+    return true
+  }
+
+  if (request.method === "GET" && pathname === "/api/admin/league-names") {
+    const session = getLocalSession(request)
+
+    if (!session) {
+      json(response, { error: "Unauthorized" }, { status: 401 })
+      return true
+    }
+
+    const pool = getQuizPool()
+    if (!pool) {
+      json(response, { error: "DATABASE_URL is not configured." }, { status: 503 })
+      return true
+    }
+
+    try {
+      const result = await pool.query(`
+        select distinct league_name from (
+          select nullif(trim(league_name), '') as league_name from public.quiz_results
+          union
+          select nullif(trim(league_name), '') from public.quiz_manual_results where status <> 'rejected'
+        ) names
+        where league_name is not null
+        order by league_name
+        limit 500
+      `)
+      json(response, { leagueNames: result.rows.map((row) => row.league_name) })
+    } catch (error) {
+      console.error("league-names GET error:", error)
+      json(response, { error: "Failed to load league names." }, { status: 500 })
     }
     return true
   }
@@ -620,15 +678,15 @@ const handleLocalApi = async (request, response, pathname) => {
       }
 
       try {
-        const { teamId, teamName, quizDate, orderInQuiz, points, doplnovacek, clenu, maxBodyVKole, tip56Question, pub, note } = validation.value
+        const { teamId, teamName, quizDate, orderInQuiz, points, doplnovacek, clenu, maxBodyVKole, tip56Question, pub, leagueName, note } = validation.value
         const result = await pool.query(
           `
             insert into public.quiz_manual_results
-              (team_id, team_name, quiz_date, order_in_quiz, points, doplnovacek, pub, note, clenu, max_body_v_kole, tip_56_question, submitted_by)
-            values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+              (team_id, team_name, quiz_date, order_in_quiz, points, doplnovacek, pub, note, clenu, max_body_v_kole, tip_56_question, league_name, submitted_by)
+            values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
             returning ${manualResultColumns}
           `,
-          [teamId, teamName, quizDate, orderInQuiz, points, doplnovacek, pub, note, clenu, maxBodyVKole, tip56Question ? "1" : null, session.role]
+          [teamId, teamName, quizDate, orderInQuiz, points, doplnovacek, pub, note, clenu, maxBodyVKole, tip56Question ? "1" : null, leagueName, session.role]
         )
         json(response, { result: mapManualResultRow(result.rows[0]) }, { status: 201 })
       } catch (error) {
@@ -685,6 +743,7 @@ const handleLocalApi = async (request, response, pathname) => {
             maxBodyVKole: body.maxBodyVKole,
             tip56Question: body.tip56Question,
             pub: body.pub,
+            leagueName: body.leagueName,
             note: body.note,
           })
 
@@ -709,6 +768,7 @@ const handleLocalApi = async (request, response, pathname) => {
               doplnovacek = coalesce($6, doplnovacek),
               pub = coalesce($7, pub),
               note = coalesce($8, note),
+              league_name = case when $13::text is null then league_name else nullif($13::text, '') end,
               updated_at = now()
             where id = $1::bigint and status <> 'rejected'
             returning ${manualResultColumns}
@@ -730,6 +790,7 @@ const handleLocalApi = async (request, response, pathname) => {
             body.clenu === undefined ? null : body.clenu === null || body.clenu === "" ? null : Number(body.clenu),
             body.maxBodyVKole === undefined ? null : body.maxBodyVKole === null || body.maxBodyVKole === "" ? null : Number(body.maxBodyVKole),
             typeof body.tip56Question === "boolean" ? body.tip56Question : null,
+            typeof body.leagueName === "string" ? body.leagueName.trim().replace(/\s+/g, " ") : null,
           ]
         )
 

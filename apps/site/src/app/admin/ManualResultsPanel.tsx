@@ -2,6 +2,7 @@
 
 import { markResultsFresh } from "@/lib/results-freshness"
 import { FormEvent, useEffect, useState } from "react"
+import { matchName } from "./name-match"
 
 type ManualResult = {
   id: string
@@ -15,6 +16,8 @@ type ManualResult = {
   maxBodyVKole: number | null
   tip56Question: boolean
   pub: string | null
+  leagueName: string | null
+  supersededByScraped: boolean
   note: string | null
   status: "approved" | "rejected"
   submittedBy: string
@@ -70,6 +73,7 @@ type FormState = {
   maxBodyVKole: string
   tip56Question: boolean
   pub: string
+  leagueName: string
   note: string
 }
 
@@ -87,6 +91,7 @@ const buildDefaultForm = (teams: TeamOption[]): FormState => {
     maxBodyVKole: "",
     tip56Question: false,
     pub: "",
+    leagueName: "",
     note: ""
   }
 }
@@ -169,19 +174,67 @@ const CloseIcon = () => (
   </svg>
 )
 
+const SupersededBadge = () => (
+  <span
+    title="Stejný kvíz už je stažený automaticky, na stránce týmu se zobrazuje jen ten."
+    className="mt-1 inline-block rounded border border-amber-300/30 bg-amber-500/10 px-1.5 py-0.5 text-xs text-amber-100"
+  >
+    už staženo automaticky
+  </span>
+)
+
 const inputClass =
   "h-10 w-full min-w-0 rounded-md border border-white/14 bg-white px-3 text-slate-950 outline-none ring-sky-300/40 focus:ring-4"
+
+// Shows whether a typed name already exists, is new, or looks like a typo of a known one.
+const NameHint = ({
+  value,
+  known,
+  noun,
+  onPick
+}: {
+  value: string
+  known: string[]
+  noun: string
+  onPick: (name: string) => void
+}) => {
+  const match = matchName(value, known)
+
+  if (match.kind === "empty") return null
+
+  if (match.kind === "exact") {
+    return <span className="text-xs text-emerald-200/80">✓ už existuje ({noun})</span>
+  }
+
+  if (match.kind === "similar") {
+    return (
+      <span className="text-xs text-amber-200">
+        Myslel jsi{" "}
+        <button type="button" onClick={() => onPick(match.name)} className="font-semibold underline">
+          {match.name}
+        </button>
+        ? Jinak se uloží jako nové.
+      </span>
+    )
+  }
+
+  return <span className="text-xs text-sky-200/80">+ nový název ({noun}) — vytvoří se po uložení</span>
+}
 
 // One field layout for both the "new result" form and inline editing, so the two stay identical.
 // Two columns on mobile (date | order, points | doplňovačky), four from `sm` up.
 const ResultFormFields = ({
   form,
   setForm,
-  teamOptions
+  teamOptions,
+  pubNames,
+  leagueNames
 }: {
   form: FormState
   setForm: (updater: (prev: FormState) => FormState) => void
   teamOptions: TeamOption[]
+  pubNames: string[]
+  leagueNames: string[]
 }) => {
   const labelClass = "flex min-w-0 flex-col gap-1 text-sm text-white/72"
   const update = (key: keyof FormState) => (event: { target: { value: string } }) =>
@@ -214,6 +267,12 @@ const ResultFormFields = ({
             placeholder="Zadej název týmu"
             className={inputClass}
             required
+          />
+          <NameHint
+            value={form.customTeamName}
+            known={teamOptions.map((team) => team.name)}
+            noun="tým"
+            onPick={(name) => setForm((prev) => ({ ...prev, customTeamName: name }))}
           />
         </label>
       ) : null}
@@ -283,9 +342,34 @@ const ResultFormFields = ({
         56. otázka
       </label>
 
-      <label className={`${labelClass} col-span-2 sm:col-span-4`}>
+      <label className={`${labelClass} col-span-2 sm:col-span-2`}>
         Hospoda
         <input type="text" list="pub-names-list" value={form.pub} onChange={update("pub")} className={inputClass} />
+        <NameHint
+          value={form.pub}
+          known={pubNames}
+          noun="hospoda"
+          onPick={(name) => setForm((prev) => ({ ...prev, pub: name }))}
+        />
+      </label>
+
+      <label className={`${labelClass} col-span-2 sm:col-span-2`}>
+        Liga / speciál
+        <input
+          type="text"
+          list="league-names-list"
+          value={form.leagueName}
+          onChange={update("leagueName")}
+          placeholder="např. Hospodský kvíz, vlastní speciál…"
+          maxLength={120}
+          className={inputClass}
+        />
+        <NameHint
+          value={form.leagueName}
+          known={leagueNames}
+          noun="liga / speciál"
+          onPick={(name) => setForm((prev) => ({ ...prev, leagueName: name }))}
+        />
       </label>
 
       <label className={`${labelClass} col-span-2 sm:col-span-4`}>
@@ -309,6 +393,8 @@ const ManualResultsPanel = () => {
   const [submitting, setSubmitting] = useState(false)
   const [rejectingId, setRejectingId] = useState<string | null>(null)
   const [pubNames, setPubNames] = useState<string[]>([])
+  const [leagueNames, setLeagueNames] = useState<string[]>([])
+  const [notice, setNotice] = useState("")
   const [teams, setTeams] = useState<TeamOption[]>([])
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editForm, setEditForm] = useState<FormState>(buildDefaultForm([]))
@@ -345,6 +431,17 @@ const ManualResultsPanel = () => {
     }
   }
 
+  const loadLeagueNames = async () => {
+    try {
+      const response = await fetch("/api/admin/league-names", { cache: "no-store" })
+      if (!response.ok) return
+      const payload = await response.json()
+      setLeagueNames(payload.leagueNames ?? [])
+    } catch {
+      // Non-critical: the field still accepts free text.
+    }
+  }
+
   const loadTeams = async () => {
     try {
       const response = await fetch("/api/admin/teams", { cache: "no-store" })
@@ -361,12 +458,29 @@ const ManualResultsPanel = () => {
   useEffect(() => {
     loadResults()
     loadPubNames()
+    loadLeagueNames()
     loadTeams()
   }, [])
+
+  const savedNotice = (saved: ManualResult | undefined) =>
+    saved?.supersededByScraped
+      ? "Uloženo. Tenhle kvíz už je ale stažený automaticky, takže se na stránce týmu zobrazí jen automatický záznam."
+      : "Uloženo."
+
+  // New pub / league names become suggestions immediately, without refetching from Neon.
+  const rememberNames = (pub: string, leagueName: string) => {
+    const add = (list: string[], value: string) => {
+      const trimmed = value.trim().replace(/\s+/g, " ")
+      return trimmed && !list.includes(trimmed) ? [...list, trimmed].sort((a, b) => a.localeCompare(b, "cs")) : list
+    }
+    setPubNames((prev) => add(prev, pub))
+    setLeagueNames((prev) => add(prev, leagueName))
+  }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setError("")
+    setNotice("")
 
     const selectedTeam = resolveSelectedTeam(form)
     if (!selectedTeam) {
@@ -401,6 +515,7 @@ const ManualResultsPanel = () => {
           maxBodyVKole: parseOptionalNumber(form.maxBodyVKole),
           tip56Question: form.tip56Question,
           pub: form.pub.trim() ? form.pub.trim() : null,
+          leagueName: form.leagueName.trim() ? form.leagueName.trim() : null,
           note: form.note.trim() ? form.note.trim() : null
         })
       })
@@ -411,6 +526,10 @@ const ManualResultsPanel = () => {
       }
 
       markResultsFresh()
+
+      const payload = await response.json().catch(() => null)
+      setNotice(savedNotice(payload?.result))
+      rememberNames(form.pub, form.leagueName)
 
       setForm(buildDefaultForm(teams))
       await loadResults()
@@ -474,6 +593,7 @@ const ManualResultsPanel = () => {
       maxBodyVKole: result.maxBodyVKole !== null ? String(result.maxBodyVKole) : "",
       tip56Question: result.tip56Question,
       pub: result.pub ?? "",
+      leagueName: result.leagueName ?? "",
       note: result.note ?? ""
     })
   }
@@ -520,6 +640,7 @@ const ManualResultsPanel = () => {
           maxBodyVKole: parseOptionalNumber(editForm.maxBodyVKole),
           tip56Question: editForm.tip56Question,
           pub: editForm.pub.trim() ? editForm.pub.trim() : null,
+          leagueName: editForm.leagueName.trim() ? editForm.leagueName.trim() : null,
           note: editForm.note.trim() ? editForm.note.trim() : null
         })
       })
@@ -536,7 +657,9 @@ const ManualResultsPanel = () => {
       const payload = await response.json().catch(() => null)
       if (payload?.result) {
         setResults((prev) => prev.map((row) => (row.id === id ? payload.result : row)))
+        setNotice(savedNotice(payload.result))
       }
+      rememberNames(editForm.pub, editForm.leagueName)
 
       cancelEdit()
       setSavingEdit(false)
@@ -571,6 +694,8 @@ const ManualResultsPanel = () => {
       form={editForm}
       setForm={setEditForm}
       teamOptions={buildEditTeamOptions(teams, { teamId: result.teamId, name: result.teamName })}
+      pubNames={pubNames}
+      leagueNames={leagueNames}
     />
   )
 
@@ -640,11 +765,21 @@ const ManualResultsPanel = () => {
         </div>
       ) : null}
 
+      {notice ? (
+        <div className="flex items-start justify-between gap-3 rounded-md border border-emerald-300/30 bg-emerald-950/80 px-3 py-2 text-sm text-emerald-100">
+          <span>{notice}</span>
+          <button type="button" onClick={() => setNotice("")} aria-label="Zavřít" className="shrink-0 px-1 text-emerald-100/70 hover:text-emerald-50">
+            ✕
+          </button>
+        </div>
+      ) : null}
+
       <p className="rounded-md border border-amber-300/24 bg-amber-500/10 px-3 py-2 text-sm text-amber-100">
         Ručně zadaný výsledek se hned zobrazí na stránce Slavic Alliance (či zvoleného týmu) s
         ostatními výsledky. Do žebříčků lig (Praha finále, dlouhodobé i speciální ligy) se ale
         ZATÍM nezapočítává — historicky zatím neumíme dopočítat, do které ligy a kola by patřil,
-        proto je vidět jen u konkrétního týmu.
+        proto je vidět jen u konkrétního týmu. Pokud se stejný kvíz později stáhne automaticky,
+        zobrazí se jen automatický záznam (ručně zadaný zůstane uložený, jen skrytý).
       </p>
 
       <form
@@ -653,11 +788,16 @@ const ManualResultsPanel = () => {
       >
         <h2 className="col-span-full text-base font-semibold text-white">Nový výsledek</h2>
 
-        <ResultFormFields form={form} setForm={setForm} teamOptions={teams} />
+        <ResultFormFields form={form} setForm={setForm} teamOptions={teams} pubNames={pubNames} leagueNames={leagueNames} />
 
         <datalist id="pub-names-list">
           {pubNames.map((pubName) => (
             <option key={pubName} value={pubName} />
+          ))}
+        </datalist>
+        <datalist id="league-names-list">
+          {leagueNames.map((leagueName) => (
+            <option key={leagueName} value={leagueName} />
           ))}
         </datalist>
 
@@ -716,6 +856,10 @@ const ManualResultsPanel = () => {
                         ) : null}
                         <div className="text-lg font-bold leading-6 text-white">{formatDate(result.quizDate)}</div>
                         <div className="truncate text-sm text-white/58">{result.pub ?? "-"}</div>
+                        {result.leagueName ? (
+                          <div className="truncate text-sm text-sky-200/80">{result.leagueName}</div>
+                        ) : null}
+                        {result.supersededByScraped ? <SupersededBadge /> : null}
                       </div>
                       <div className="flex shrink-0 gap-2">{renderRowButtons(result)}</div>
                     </div>
@@ -766,6 +910,7 @@ const ManualResultsPanel = () => {
                     <th className="px-3 py-2 text-right font-semibold">Členů</th>
                     <th className="px-3 py-2 text-center font-semibold">56.</th>
                     <th className="px-3 py-2 font-semibold">Hospoda</th>
+                    <th className="px-3 py-2 font-semibold">Liga / speciál</th>
                     <th className="px-3 py-2 font-semibold">Poznámka</th>
                     <th className="px-3 py-2 font-semibold" />
                   </tr>
@@ -774,7 +919,7 @@ const ManualResultsPanel = () => {
                   {visibleResults.map((result) =>
                     editingId === result.id ? (
                       <tr key={result.id} className="bg-white/[0.03]">
-                        <td colSpan={showTeamColumn ? 11 : 10} className="px-3 py-3">
+                        <td colSpan={showTeamColumn ? 12 : 11} className="px-3 py-3">
                           <div className="grid grid-cols-4 gap-3">
                             {renderEditFields(result)}
                             {renderEditActions(result)}
@@ -791,7 +936,11 @@ const ManualResultsPanel = () => {
                         <td className="px-3 py-2 text-right text-white">{result.maxBodyVKole ?? "-"}</td>
                         <td className="px-3 py-2 text-right text-white">{result.clenu ?? "-"}</td>
                         <td className="px-3 py-2 text-center text-amber-200">{result.tip56Question ? "★" : ""}</td>
-                        <td className="px-3 py-2 text-white/78">{result.pub ?? "-"}</td>
+                        <td className="px-3 py-2 text-white/78">
+                          {result.pub ?? "-"}
+                          {result.supersededByScraped ? <SupersededBadge /> : null}
+                        </td>
+                        <td className="px-3 py-2 text-white/78">{result.leagueName ?? "-"}</td>
                         <td className="px-3 py-2 text-white/58">{result.note ?? "-"}</td>
                         <td className="whitespace-nowrap px-3 py-2">
                           <div className="flex justify-end gap-1">{renderRowButtons(result)}</div>

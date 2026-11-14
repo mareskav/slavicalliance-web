@@ -21,6 +21,8 @@ const baseRow: ManualResultRow = {
   max_body_v_kole: 90,
   tip_56_question: "1",
   pub: "Test Pub",
+  league_name: "Hospodský kvíz",
+  superseded_by_scraped: true,
   note: "note",
   status: "approved",
   submitted_by: "admin",
@@ -44,12 +46,22 @@ describe("mapManualResultRow", () => {
       maxBodyVKole: 90,
       tip56Question: true,
       pub: "Test Pub",
+      leagueName: "Hospodský kvíz",
+      supersededByScraped: true,
       note: "note",
       status: "approved",
       submittedBy: "admin",
       submittedAt: "2026-01-10T12:00:00.000Z",
       updatedAt: "2026-01-11T12:00:00.000Z"
     })
+  })
+
+  it("defaults leagueName to null and supersededByScraped to false when the columns are absent", () => {
+    const { league_name: _league, superseded_by_scraped: _superseded, ...legacyRow } = baseRow
+    const result = mapManualResultRow(legacyRow)
+
+    expect(result.leagueName).toBeNull()
+    expect(result.supersededByScraped).toBe(false)
   })
 
   it("passes through null points and doplnovacek without coercion", () => {
@@ -93,11 +105,13 @@ describe("updateManualResult", () => {
     await updateManualResult("1", { points: 42 })
 
     const [sql, values] = queryManualResultsDatabase.mock.calls[0]
-    expect(sql).toContain("points = $2")
-    expect(sql).not.toContain("team_id =")
-    expect(sql).not.toContain("team_name =")
-    expect(sql).not.toContain("pub =")
-    expect(sql).not.toContain("note =")
+    const setClause = sql.slice(sql.indexOf("set"), sql.indexOf("where"))
+    expect(setClause).toContain("points = $2")
+    expect(setClause).not.toContain("team_id =")
+    expect(setClause).not.toContain("team_name =")
+    expect(setClause).not.toContain("pub =")
+    expect(setClause).not.toContain("league_name =")
+    expect(setClause).not.toContain("note =")
     expect(values).toEqual(["1", 42])
   })
 

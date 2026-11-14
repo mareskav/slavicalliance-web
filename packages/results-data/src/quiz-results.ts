@@ -4,6 +4,7 @@ import {
   specialLeagueStandingQuery
 } from "./special-league-query"
 import { regularLeagueStandingQuery } from "./regular-league-query"
+import { scrapedTwinExistsSql } from "./manual-dedup"
 import { Pool, type QueryResult, type QueryResultRow } from "pg"
 
 export type TeamSummary = {
@@ -220,6 +221,7 @@ const loadTeamSummaries = async (names?: string[]): Promise<TeamSummary[]> => {
         id as id_num
       from public.quiz_manual_results
       where status <> 'rejected'
+        and not ${scrapedTwinExistsSql("public.quiz_manual_results")}
     ),
     team_summaries as (
       select
@@ -354,6 +356,7 @@ const loadTeamResults = async (teamId: number | null, teamName: string): Promise
           nullif(trim(league_name), '') as league_name
         from public.quiz_manual_results
         where status <> 'rejected'
+          and not ${scrapedTwinExistsSql("public.quiz_manual_results")}
           and team_name = $2
           and team_id is not distinct from $1::integer
       )
@@ -395,6 +398,10 @@ const loadKnownPubNames = async (): Promise<string[]> => {
       from public.quiz_results
       union
       select nullif(trim(pub_name), '') from public.quiz_pub_reservations
+      union
+      select nullif(trim(regexp_replace(trim(pub), '[[:space:]]+(PO|ÚT|ST|ČT|PÁ|SO|NE)$', '')), '')
+      from public.quiz_manual_results
+      where status <> 'rejected'
     ) names
     where pub_name is not null
       and pub_name <> all($1::text[])
@@ -405,6 +412,24 @@ const loadKnownPubNames = async (): Promise<string[]> => {
   )
 
   return result.rows.map((row) => row.pub_name)
+}
+
+// Names shown in the "Liga / speciál" column of a team's results: the ones the
+// scraper recorded plus the ones already typed by hand, so an admin picks an
+// existing name instead of inventing a near-duplicate.
+const loadKnownLeagueNames = async (): Promise<string[]> => {
+  const result = await queryDatabase<{ league_name: string }>(`
+    select distinct league_name from (
+      select nullif(trim(league_name), '') as league_name from public.quiz_results
+      union
+      select nullif(trim(league_name), '') from public.quiz_manual_results where status <> 'rejected'
+    ) names
+    where league_name is not null
+    order by league_name
+    limit 500
+  `)
+
+  return result.rows.map((row) => row.league_name)
 }
 
 export type KnownTeam = {
@@ -856,6 +881,7 @@ export const getPrahaLeagueSummaries = loadPrahaLeagueSummaries
 export const getSpecialLeagueSummaries = loadSpecialLeagueSummaries
 export const getLatestQuizResultsUpdate = loadLatestQuizResultsUpdate
 export const getKnownPubNames = loadKnownPubNames
+export const getKnownLeagueNames = loadKnownLeagueNames
 export const getKnownTeams = loadKnownTeams
 
 export const getLongTermLeagueStandings = async (leagueId?: string) =>
@@ -906,6 +932,7 @@ export const loadAllTeamResults = async (): Promise<Map<string, QuizResult[]>> =
         nullif(trim(league_name), '') as league_name
       from public.quiz_manual_results
       where status <> 'rejected'
+        and not ${scrapedTwinExistsSql("public.quiz_manual_results")}
     )
     select * from combined
     order by quiz_date desc, id::bigint desc

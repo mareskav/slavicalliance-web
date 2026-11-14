@@ -1,3 +1,4 @@
+import { scrapedTwinExistsSql } from "./manual-dedup"
 import { queryManualResultsDatabase } from "./manual-results-db"
 
 export type ManualResultStatus = "approved" | "rejected"
@@ -14,8 +15,12 @@ export type ManualResult = {
   maxBodyVKole: number | null
   tip56Question: boolean
   pub: string | null
+  leagueName: string | null
   note: string | null
   status: ManualResultStatus
+  // True when the scraper has since downloaded the same quiz; the scraped row is
+  // shown on the team page and this manual one is hidden there.
+  supersededByScraped: boolean
   submittedBy: string
   submittedAt: string
   updatedAt: string
@@ -32,6 +37,7 @@ export type ManualResultInput = {
   maxBodyVKole: number | null
   tip56Question: boolean
   pub: string | null
+  leagueName: string | null
   note: string | null
 }
 
@@ -47,8 +53,10 @@ export type ManualResultRow = {
   max_body_v_kole: number | null
   tip_56_question: string | null
   pub: string | null
+  league_name?: string | null
   note: string | null
   status: ManualResultStatus
+  superseded_by_scraped?: boolean
   submitted_by: string
   submitted_at: Date
   updated_at: Date
@@ -67,8 +75,10 @@ export const mapManualResultRow = (row: ManualResultRow): ManualResult => ({
   maxBodyVKole: row.max_body_v_kole === null ? null : Number(row.max_body_v_kole),
   tip56Question: row.tip_56_question === "1",
   pub: row.pub,
+  leagueName: row.league_name ?? null,
   note: row.note,
   status: row.status,
+  supersededByScraped: row.superseded_by_scraped === true,
   submittedBy: row.submitted_by,
   submittedAt: row.submitted_at.toISOString(),
   updatedAt: row.updated_at.toISOString()
@@ -86,8 +96,10 @@ const manualResultColumns = `
   max_body_v_kole,
   tip_56_question,
   pub,
+  league_name,
   note,
   status,
+  ${scrapedTwinExistsSql("public.quiz_manual_results")} as superseded_by_scraped,
   submitted_by,
   submitted_at,
   updated_at
@@ -117,8 +129,8 @@ export const insertManualResult = async (
   const result = await queryManualResultsDatabase<ManualResultRow>(
     `
       insert into public.quiz_manual_results
-        (team_id, team_name, quiz_date, order_in_quiz, points, doplnovacek, pub, note, clenu, max_body_v_kole, tip_56_question, submitted_by)
-      values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+        (team_id, team_name, quiz_date, order_in_quiz, points, doplnovacek, pub, note, clenu, max_body_v_kole, tip_56_question, league_name, submitted_by)
+      values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
       returning ${manualResultColumns}
     `,
     [
@@ -133,6 +145,7 @@ export const insertManualResult = async (
       input.clenu,
       input.maxBodyVKole,
       input.tip56Question ? "1" : null,
+      input.leagueName,
       submittedBy
     ]
   )
@@ -169,6 +182,7 @@ export const updateManualResult = async (
   if (input.maxBodyVKole !== undefined) setField("max_body_v_kole", input.maxBodyVKole)
   if (input.tip56Question !== undefined) setField("tip_56_question", input.tip56Question ? "1" : null)
   if (input.pub !== undefined) setField("pub", input.pub)
+  if (input.leagueName !== undefined) setField("league_name", input.leagueName)
   if (input.note !== undefined) setField("note", input.note)
 
   assignments.push("updated_at = now()")

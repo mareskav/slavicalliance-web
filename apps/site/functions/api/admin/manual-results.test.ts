@@ -41,6 +41,8 @@ const manualRow = {
   points: 80,
   doplnovacek: null,
   pub: "Test Pub",
+  league_name: "Hospodský kvíz",
+  superseded_by_scraped: false,
   note: null,
   status: "approved",
   submitted_by: "admin",
@@ -101,6 +103,7 @@ describe("manual-results route", () => {
       orderInQuiz: 2,
       points: 80,
       pub: "Test Pub",
+      leagueName: "  Hospodský   kvíz ",
       note: "note"
     }
 
@@ -132,8 +135,21 @@ describe("manual-results route", () => {
         null,
         null,
         null,
+        "Hospodský kvíz",
         "admin"
       ])
+    })
+
+    it("rejects a league name longer than 120 characters with 400", async () => {
+      const cookie = await cookieFor("admin")
+
+      const response = await POST({
+        env,
+        request: buildRequest("POST", { cookie, body: { ...validBody, leagueName: "x".repeat(121) } })
+      })
+
+      expect(response.status).toBe(400)
+      expect(queryManualResultsDatabase).not.toHaveBeenCalled()
     })
 
     it("rejects a request with the wrong Origin header", async () => {
