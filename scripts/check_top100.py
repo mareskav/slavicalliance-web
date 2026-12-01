@@ -28,6 +28,16 @@ import urllib.request
 
 SNAPSHOT = "https://data.slavicalliance.cz/league/{}.json"
 
+# Teams whose official score is wrong by HK's own rules, left out on both sides so the rest of the
+# table is still compared strictly. Add a team only after verifying the mistake on its team page.
+KNOWN_HK_ERRORS = {
+    # HK counted the sponsor quiz "Filmový CANAL+ speciál - LEVELS" (25.11.2026) as a league quiz on
+    # top of the regular weekly one; a team can play only once per week and specials do not count.
+    "4444": "iMumlynáti: CANAL+ speciál counted as 12th quiz in 11 weeks",
+    "70642": "Úřední hřbitov: CANAL+ speciál counted as 12th quiz in 11 weeks",
+    "50757": "Sex ve městě: CANAL+ speciál counted instead of nothing (no regular quiz that week)",
+}
+
 
 def fetch(url: str, attempts: int = 5) -> str:
     for attempt in range(attempts):
@@ -94,6 +104,13 @@ def main() -> int:
         print(f"official table parsed only {len(official)} teams", file=sys.stderr)
         return 2
     ours = our_table(snap)
+    skipped = {k: why for k, why in KNOWN_HK_ERRORS.items() if k in official}
+    for key in skipped:
+        official.pop(key)
+        ours.pop(key, None)
+    # re-rank the official table without the skipped teams (ties keep sharing a rank)
+    pts = [v[2] for v in official.values()]
+    official = {k: (1 + sum(1 for q in pts if q > v[2]), v[1], v[2]) for k, v in official.items()}
 
     problems: list[str] = []
     last = snap.get("lastResultDate")
@@ -142,6 +159,8 @@ def main() -> int:
         problems.insert(0, summary)
 
     print(f"{snap['leagueName']}: official={len(official)} ours={len(ours)} top={args.top} problems={len(problems)}")
+    for key, why in skipped.items():
+        print(f"  skipped (known HK error) {key}: {why}")
     for line in problems[:60]:
         print("  " + line)
     return 1 if problems else 0
