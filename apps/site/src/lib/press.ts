@@ -49,17 +49,36 @@ const readPressRaw = async (): Promise<string> => {
   return fs.readFileSync(pressPath, "utf8")
 }
 
-const extractMetaImage = (html: string) => {
+const namedEntities: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'"
+}
+
+// Attribute values in the article's HTML are entity-encoded. React escapes them again on
+// render, so a signed image URL left as "...&amp;st=..." is broken and the CDN answers 403.
+const decodeEntities = (value: string) =>
+  value.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (entity, body: string) => {
+    if (body[0] !== "#") return namedEntities[body.toLowerCase()] ?? entity
+    const hex = body[1] === "x" || body[1] === "X"
+    const code = Number.parseInt(body.slice(hex ? 2 : 1), hex ? 16 : 10)
+    return code <= 0x10ffff ? String.fromCodePoint(code) : entity
+  })
+
+export const extractMetaImage = (html: string) => {
+  // Some sites declare Open Graph tags with name= instead of property= (Blesk does).
   const patterns = [
-    /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["'][^>]*>/i,
-    /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["'][^>]*>/i,
+    /<meta[^>]+(?:property|name)=["']og:image["'][^>]+content=["']([^"']+)["'][^>]*>/i,
+    /<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["']og:image["'][^>]*>/i,
     /<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["'][^>]*>/i,
     /<meta[^>]+content=["']([^"']+)["'][^>]+name=["']twitter:image["'][^>]*>/i
   ]
 
   for (const pattern of patterns) {
     const match = html.match(pattern)
-    if (match?.[1]) return match[1]
+    if (match?.[1]) return decodeEntities(match[1])
   }
 
   return undefined
