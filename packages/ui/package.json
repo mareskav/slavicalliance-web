@@ -8,9 +8,8 @@
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
     "lucide-react": "^1.77.0",
     "radix-ui": "^1.8.1",
-    "tailwind-merge": "^3.7.1"
+    "vasek-ui-components": "github:mareskav/vasek-ui-components#8debba2c1af2a60a25265c3cd44a624e18190422"
   }
 }
