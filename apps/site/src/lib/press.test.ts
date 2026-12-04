@@ -16,6 +16,12 @@ describe("extractMetaImage", () => {
     )
   })
 
+  it("reads an Open Graph tag declared with name=", () => {
+    expect(extractMetaImage('<meta name="og:image"  content="/a.jpg?v=0&amp;e=0">')).toBe(
+      "/a.jpg?v=0&e=0"
+    )
+  })
+
   it("returns nothing without an image tag", () => {
     expect(extractMetaImage("<title>x</title>")).toBeUndefined()
   })
