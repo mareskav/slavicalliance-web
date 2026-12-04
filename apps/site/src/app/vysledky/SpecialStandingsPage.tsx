@@ -46,7 +46,9 @@ export const SpecialStandingsPage = ({
             </div>
           ) : null}
           <section className="rounded-lg border border-white/10 bg-white/4.5 p-8">
-            <h1 className="text-3xl font-bold text-white">{defaultLeagueDisplayName ?? "Speciály"}</h1>
+            <h1 className="text-3xl font-bold text-white">
+              {defaultLeagueDisplayName ?? "Speciály"}
+            </h1>
             <p className="mt-3 text-white/65">Žádný speciál zatím nemáme v databázi.</p>
           </section>
         </div>
@@ -54,7 +56,11 @@ export const SpecialStandingsPage = ({
     )
   }
 
-  const teamsWithPlacements = getLeagueTeamsWithPlacements(standings.teams, 0, standings.playedRounds)
+  const teamsWithPlacements = getLeagueTeamsWithPlacements(
+    standings.teams,
+    0,
+    standings.playedRounds
+  )
   const sortedTeams = sortLeagueTeams(teamsWithPlacements, "placement", "asc")
   const leagueDisplayName = formatLeagueName(standings.leagueName, standings.periodStart)
   const navigationKey = ["special", standings.leagueId].join(":")
@@ -89,7 +95,9 @@ export const SpecialStandingsPage = ({
 
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-8 xl:grid-cols-[minmax(0,1fr)_480px]">
             <div className="order-2 min-w-0 lg:order-1">
-              <h1 className="text-4xl font-bold tracking-tight text-white sm:text-4xl">{leagueDisplayName}</h1>
+              <h1 className="text-4xl font-bold tracking-tight text-white sm:text-4xl">
+                {leagueDisplayName}
+              </h1>
               {standings.lastResultDate ? (
                 <p className="mt-3 text-sm text-white/40">
                   Data aktualizována{" "}
@@ -132,7 +140,9 @@ export const SpecialStandingsPage = ({
                 <ListChecks className="h-5 w-5 text-sky-100/72" />
                 <h2 className="text-2xl font-bold text-white">Pořadí týmů</h2>
               </div>
-              <p className="mt-1 text-sm text-white/58">Seřazeno podle celkového počtu bodů sestupně.</p>
+              <p className="mt-1 text-sm text-white/58">
+                Seřazeno podle celkového počtu bodů sestupně.
+              </p>
             </div>
             <SpecialTable teams={sortedTeams} />
           </div>

@@ -38,14 +38,14 @@ současné verze.
 
 V horní části stránky je formulář **Nový výsledek**:
 
-| Pole | Popis |
-|---|---|
-| **Název týmu** * | Vyber existující tým ze seznamu, nebo zvol „Jiný tým (nový název)…“ a napiš nový název ručně. |
-| **Datum kvízu** * | Datum, kdy se kvíz konal. |
-| **Body** | Celkový počet bodů týmu (povoleny i půlbody, např. 42.5). |
-| **Doplňovačky** | Počet správných doplňovaček (celé číslo). |
-| **Hospoda** | Název hospody – našeptává se z dřívějších zadání, ale jde napsat i cokoliv jiného. |
-| **Poznámka** | Volný text, např. odkaz na zdroj informace nebo vysvětlení. |
+| Pole              | Popis                                                                                         |
+| ----------------- | --------------------------------------------------------------------------------------------- |
+| **Název týmu** *  | Vyber existující tým ze seznamu, nebo zvol „Jiný tým (nový název)…“ a napiš nový název ručně. |
+| **Datum kvízu** * | Datum, kdy se kvíz konal.                                                                     |
+| **Body**          | Celkový počet bodů týmu (povoleny i půlbody, např. 42.5).                                     |
+| **Doplňovačky**   | Počet správných doplňovaček (celé číslo).                                                     |
+| **Hospoda**       | Název hospody – našeptává se z dřívějších zadání, ale jde napsat i cokoliv jiného.            |
+| **Poznámka**      | Volný text, např. odkaz na zdroj informace nebo vysvětlení.                                   |
 
 Body a doplňovačky nejsou povinné – lze zadat jen tým, datum a hospodu, pokud
 přesná čísla nemáš.

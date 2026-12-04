@@ -31,9 +31,12 @@ export const parseCurrentHighlightsFromContent = (content: string): CurrentHighl
     if (line.startsWith("##")) {
       const heading = line.replace(/^#+\s*/, "").trim()
       const normalisedHeading = heading.toLocaleLowerCase("cs-CZ")
-      isCurrentSection = ["aktuální banner", "aktuální úspěch", "aktuální úspěchy", "aktuálně"].includes(
-        normalisedHeading
-      )
+      isCurrentSection = [
+        "aktuální banner",
+        "aktuální úspěch",
+        "aktuální úspěchy",
+        "aktuálně"
+      ].includes(normalisedHeading)
       if (isCurrentSection) section.heading = heading
       continue
     }

@@ -95,7 +95,9 @@ test.describe("admin manual-results flow", () => {
     await expect(page.getByRole("button", { name: "Zrušit", exact: true })).toHaveCount(0)
   })
 
-  test("blocks a non-half-point score via native step validation, no row is created", async ({ page }) => {
+  test("blocks a non-half-point score via native step validation, no row is created", async ({
+    page
+  }) => {
     await login(page)
     await page.getByRole("link", { name: "Historické výsledky" }).click()
 
@@ -114,7 +116,9 @@ test.describe("admin manual-results flow", () => {
     await expect(page.locator("tbody tr", { hasText: invalidPubName })).toHaveCount(0)
   })
 
-  test("blocks a non-integer doplňovačka via native step validation, no row is created", async ({ page }) => {
+  test("blocks a non-integer doplňovačka via native step validation, no row is created", async ({
+    page
+  }) => {
     await login(page)
     await page.getByRole("link", { name: "Historické výsledky" }).click()
 
@@ -127,7 +131,9 @@ test.describe("admin manual-results flow", () => {
 
     await form.getByRole("button", { name: "Přidat výsledek" }).click()
 
-    expect(await doplnovacekInput.evaluate((el: HTMLInputElement) => el.checkValidity())).toBe(false)
+    expect(await doplnovacekInput.evaluate((el: HTMLInputElement) => el.checkValidity())).toBe(
+      false
+    )
     await expect(page.locator("tbody tr", { hasText: invalidPubName })).toHaveCount(0)
   })
 
@@ -152,7 +158,9 @@ test.describe("admin manual-results flow", () => {
     await expect(page.locator("tbody tr", { hasText: pubName })).toHaveCount(1)
   })
 
-  test("switching 'Upravit' to another row while unsaved changes exist prompts to discard", async ({ page }) => {
+  test("switching 'Upravit' to another row while unsaved changes exist prompts to discard", async ({
+    page
+  }) => {
     await login(page)
     await page.getByRole("link", { name: "Historické výsledky" }).click()
 

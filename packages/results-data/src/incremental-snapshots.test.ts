@@ -35,7 +35,8 @@ const makeBucket = (initial: Record<string, string>) => {
   const store = new Map(Object.entries(initial))
   return {
     store,
-    get: async (key: string) => (store.has(key) ? { text: async () => store.get(key) as string } : null),
+    get: async (key: string) =>
+      store.has(key) ? { text: async () => store.get(key) as string } : null,
     put: vi.fn(async (key: string, value: string) => void store.set(key, value)),
     delete: vi.fn(async (key: string) => void store.delete(key))
   }
@@ -43,12 +44,23 @@ const makeBucket = (initial: Record<string, string>) => {
 
 describe("mergeTeamSummaries", () => {
   it("replaces an affected entry in place", () => {
-    const merged = mergeTeamSummaries([summary(1, "Alfa"), summary(2, "Beta")], ["Alfa"], [summary(1, "Alfa", 5)])
-    expect(merged.map((team) => [team.teamName, team.quizCount])).toEqual([["Alfa", 5], ["Beta", 1]])
+    const merged = mergeTeamSummaries(
+      [summary(1, "Alfa"), summary(2, "Beta")],
+      ["Alfa"],
+      [summary(1, "Alfa", 5)]
+    )
+    expect(merged.map((team) => [team.teamName, team.quizCount])).toEqual([
+      ["Alfa", 5],
+      ["Beta", 1]
+    ])
   })
 
   it("inserts a new team in sorted position and drops a vanished one", () => {
-    const merged = mergeTeamSummaries([summary(1, "Alfa"), summary(3, "Gama")], ["Beta", "Gama"], [summary(2, "Beta")])
+    const merged = mergeTeamSummaries(
+      [summary(1, "Alfa"), summary(3, "Gama")],
+      ["Beta", "Gama"],
+      [summary(2, "Beta")]
+    )
     expect(merged.map((team) => team.teamName)).toEqual(["Alfa", "Beta"])
   })
 

@@ -7,13 +7,7 @@ import { PAGES } from "./pages-config"
 
 type SaveState = "idle" | "saving" | "saved" | "error"
 type MarkdownAction =
-  | "bold"
-  | "italic"
-  | "heading-2"
-  | "heading-3"
-  | "bullet-list"
-  | "quote"
-  | "link"
+  "bold" | "italic" | "heading-2" | "heading-3" | "bullet-list" | "quote" | "link"
 
 type SelectionRange = {
   end: number
@@ -27,7 +21,7 @@ const markdownButtons: Array<{ action: MarkdownAction; label: string; title: str
   { action: "heading-3", label: "H3", title: "Menší nadpis" },
   { action: "bullet-list", label: "•", title: "Odrážkový seznam" },
   { action: "quote", label: ">", title: "Citace" },
-  { action: "link", label: "Link", title: "Odkaz" },
+  { action: "link", label: "Link", title: "Odkaz" }
 ]
 
 const PageEditor = ({ slug }: { slug: string }) => {
@@ -79,7 +73,7 @@ const PageEditor = ({ slug }: { slug: string }) => {
     const response = await fetch(`/api/admin/content/pages/${page.slug}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ raw: content }),
+      body: JSON.stringify({ raw: content })
     })
 
     if (!response.ok) {
@@ -232,12 +226,35 @@ const PageEditor = ({ slug }: { slug: string }) => {
         <section className="mt-4 rounded-md border border-sky-200/20 bg-sky-300/5 p-4 text-sm leading-6 text-white/85">
           <h2 className="text-base font-semibold text-white">Jak upravovat obsah</h2>
           <ul className="mt-2 space-y-1.5 text-white/78">
-            <li>Text nad prvním nadpisem <code className="rounded bg-black/30 px-1 py-0.5">## Rok</code> se zobrazí jako úvodní příběh na homepage.</li>
-            <li>Timeline se skládá z odrážek pod nadpisy <code className="rounded bg-black/30 px-1 py-0.5">## 2025</code> nebo <code className="rounded bg-black/30 px-1 py-0.5">## 2024/25</code>.</li>
-            <li>Umístění zapisuj jednotně jako <code className="rounded bg-black/30 px-1 py-0.5">1. Název soutěže 2025</code>, <code className="rounded bg-black/30 px-1 py-0.5">2. ...</code>, <code className="rounded bg-black/30 px-1 py-0.5">3. ...</code>.</li>
-            <li>Stejný formát platí i pro další pořadí, např. <code className="rounded bg-black/30 px-1 py-0.5">4. Název soutěže 2025</code> (v timeline se automaticky vykreslí kolečko s pořadím).</li>
-            <li>Každá položka timeline musí mít rok v textu nebo být pod správným ročním nadpisem.</li>
-            <li>Blok <code className="rounded bg-black/30 px-1 py-0.5">## Aktuálně</code> dávej na konec souboru. Řádek <code className="rounded bg-black/30 px-1 py-0.5">Konec</code> určuje, do kdy se má zobrazovat aktuální oslava a ohňostroj.</li>
+            <li>
+              Text nad prvním nadpisem{" "}
+              <code className="rounded bg-black/30 px-1 py-0.5">## Rok</code> se zobrazí jako úvodní
+              příběh na homepage.
+            </li>
+            <li>
+              Timeline se skládá z odrážek pod nadpisy{" "}
+              <code className="rounded bg-black/30 px-1 py-0.5">## 2025</code> nebo{" "}
+              <code className="rounded bg-black/30 px-1 py-0.5">## 2024/25</code>.
+            </li>
+            <li>
+              Umístění zapisuj jednotně jako{" "}
+              <code className="rounded bg-black/30 px-1 py-0.5">1. Název soutěže 2025</code>,{" "}
+              <code className="rounded bg-black/30 px-1 py-0.5">2. ...</code>,{" "}
+              <code className="rounded bg-black/30 px-1 py-0.5">3. ...</code>.
+            </li>
+            <li>
+              Stejný formát platí i pro další pořadí, např.{" "}
+              <code className="rounded bg-black/30 px-1 py-0.5">4. Název soutěže 2025</code> (v
+              timeline se automaticky vykreslí kolečko s pořadím).
+            </li>
+            <li>
+              Každá položka timeline musí mít rok v textu nebo být pod správným ročním nadpisem.
+            </li>
+            <li>
+              Blok <code className="rounded bg-black/30 px-1 py-0.5">## Aktuálně</code> dávej na
+              konec souboru. Řádek <code className="rounded bg-black/30 px-1 py-0.5">Konec</code>{" "}
+              určuje, do kdy se má zobrazovat aktuální oslava a ohňostroj.
+            </li>
           </ul>
           <pre className="mt-3 overflow-x-auto rounded border border-white/12 bg-[#05070c] p-3 text-xs leading-5 text-white/78">{`## 2025
 - 3. Mistrovství České republiky v Hospodském kvízu 2025
@@ -251,11 +268,36 @@ const PageEditor = ({ slug }: { slug: string }) => {
         <section className="mt-4 rounded-md border border-sky-200/20 bg-sky-300/5 p-4 text-sm leading-6 text-white/85">
           <h2 className="text-base font-semibold text-white">Jak upravovat obsah</h2>
           <ul className="mt-2 space-y-1.5 text-white/78">
-            <li>Každá zmínka začíná nadpisem <code className="rounded bg-black/30 px-1 py-0.5">## Titulek</code> – ten se zobrazí jako nadpis karty.</li>
-            <li>Pod nadpisem následují odrážky s údaji <code className="rounded bg-black/30 px-1 py-0.5">Zdroj</code>, <code className="rounded bg-black/30 px-1 py-0.5">Typ</code>, <code className="rounded bg-black/30 px-1 py-0.5">Datum</code>, <code className="rounded bg-black/30 px-1 py-0.5">Odkaz</code>, volitelně <code className="rounded bg-black/30 px-1 py-0.5">Abstract</code> a <code className="rounded bg-black/30 px-1 py-0.5">Obrázek</code>.</li>
-            <li><code className="rounded bg-black/30 px-1 py-0.5">Typ</code> může být <code className="rounded bg-black/30 px-1 py-0.5">facebook</code> nebo <code className="rounded bg-black/30 px-1 py-0.5">article</code> (mění se ikona zdroje).</li>
-            <li><code className="rounded bg-black/30 px-1 py-0.5">Abstract</code> je perex zobrazený na kartě. Když chybí, použije se poslední odstavec bez odrážky.</li>
-            <li><code className="rounded bg-black/30 px-1 py-0.5">Obrázek</code> je nepovinný – buď cesta k souboru v <code className="rounded bg-black/30 px-1 py-0.5">/uploads</code> / <code className="rounded bg-black/30 px-1 py-0.5">public</code>, nebo plná URL. U článku se při chybějícím obrázku zkusí použít náhled z cílové stránky.</li>
+            <li>
+              Každá zmínka začíná nadpisem{" "}
+              <code className="rounded bg-black/30 px-1 py-0.5">## Titulek</code> – ten se zobrazí
+              jako nadpis karty.
+            </li>
+            <li>
+              Pod nadpisem následují odrážky s údaji{" "}
+              <code className="rounded bg-black/30 px-1 py-0.5">Zdroj</code>,{" "}
+              <code className="rounded bg-black/30 px-1 py-0.5">Typ</code>,{" "}
+              <code className="rounded bg-black/30 px-1 py-0.5">Datum</code>,{" "}
+              <code className="rounded bg-black/30 px-1 py-0.5">Odkaz</code>, volitelně{" "}
+              <code className="rounded bg-black/30 px-1 py-0.5">Abstract</code> a{" "}
+              <code className="rounded bg-black/30 px-1 py-0.5">Obrázek</code>.
+            </li>
+            <li>
+              <code className="rounded bg-black/30 px-1 py-0.5">Typ</code> může být{" "}
+              <code className="rounded bg-black/30 px-1 py-0.5">facebook</code> nebo{" "}
+              <code className="rounded bg-black/30 px-1 py-0.5">article</code> (mění se ikona
+              zdroje).
+            </li>
+            <li>
+              <code className="rounded bg-black/30 px-1 py-0.5">Abstract</code> je perex zobrazený
+              na kartě. Když chybí, použije se poslední odstavec bez odrážky.
+            </li>
+            <li>
+              <code className="rounded bg-black/30 px-1 py-0.5">Obrázek</code> je nepovinný – buď
+              cesta k souboru v <code className="rounded bg-black/30 px-1 py-0.5">/uploads</code> /{" "}
+              <code className="rounded bg-black/30 px-1 py-0.5">public</code>, nebo plná URL. U
+              článku se při chybějícím obrázku zkusí použít náhled z cílové stránky.
+            </li>
             <li>Pořadí zmínek na stránce odpovídá pořadí v souboru – nejnovější dávej nahoru.</li>
           </ul>
           <pre className="mt-3 overflow-x-auto rounded border border-white/12 bg-[#05070c] p-3 text-xs leading-5 text-white/78">{`## Titulek zmínky

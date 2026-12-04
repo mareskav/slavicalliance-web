@@ -32,7 +32,7 @@ const manifestKey = "manifest.json"
 const fingerprintKey = "fingerprint.json"
 const indexKey = "index.json"
 const concurrency = 8
-const cacheControl = "public, max-age=60"  // keep in sync with snapshotCacheControl in snapshot-paths.ts
+const cacheControl = "public, max-age=60" // keep in sync with snapshotCacheControl in snapshot-paths.ts
 
 const requireEnv = (name) => {
   const value = process.env[name]?.trim()
@@ -94,7 +94,9 @@ const sourceFingerprint = async () => {
   const dir = join(root, "packages/results-data/src")
   const hash = createHash("sha256")
 
-  for (const name of (await readdir(dir)).filter((n) => n.endsWith(".ts") && !n.includes(".test.")).sort()) {
+  for (const name of (await readdir(dir))
+    .filter((n) => n.endsWith(".ts") && !n.includes(".test."))
+    .sort()) {
     hash.update(name).update(await readFile(join(dir, name)))
   }
 
@@ -142,10 +144,14 @@ const main = async () => {
 
     if (!force) {
       try {
-        const response = await client.send(new GetObjectCommand({ Bucket: bucket, Key: fingerprintKey }))
+        const response = await client.send(
+          new GetObjectCommand({ Bucket: bucket, Key: fingerprintKey })
+        )
 
         if ((await response.Body.transformToString()).trim() === fingerprint) {
-          console.log("Data unchanged since the last publish, nothing to do (use --force to rebuild).")
+          console.log(
+            "Data unchanged since the last publish, nothing to do (use --force to rebuild)."
+          )
           return
         }
       } catch (error) {
@@ -240,7 +246,9 @@ const main = async () => {
     })
   )
 
-  console.log(`Uploaded ${changed.length} changed, deleted ${stale.length} stale, ${files.size} total.`)
+  console.log(
+    `Uploaded ${changed.length} changed, deleted ${stale.length} stale, ${files.size} total.`
+  )
 }
 
 main().catch((error) => {

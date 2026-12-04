@@ -9,7 +9,9 @@ export const SpecialTable = ({ teams }: { teams: LeagueStandingDisplayTeam[] }) 
         <tr>
           <th className="w-14 px-1.5 py-3 font-semibold sm:px-2 md:w-28 md:px-5">Pořadí</th>
           <th className="px-1.5 py-3 font-semibold sm:px-2 md:px-5">Tým</th>
-          <th className="w-16 px-1.5 py-3 text-right font-semibold sm:px-2 md:w-36 md:px-5">Body</th>
+          <th className="w-16 px-1.5 py-3 text-right font-semibold sm:px-2 md:w-36 md:px-5">
+            Body
+          </th>
           <th className="w-16 px-1.5 py-3 text-right font-semibold sm:px-2 md:w-44 md:px-5">
             <span className="md:hidden">Posl. kvíz</span>
             <span className="hidden md:inline">Poslední kvíz</span>
@@ -41,7 +43,11 @@ export const SpecialTable = ({ teams }: { teams: LeagueStandingDisplayTeam[] }) 
             </td>
             <td
               className="px-1.5 py-2.5 text-right font-semibold text-white/76 sm:px-2 md:px-5 md:py-3"
-              title={team.displayLastQuizDate ? `Kvíz hrán: ${formatDate(team.displayLastQuizDate)}` : undefined}
+              title={
+                team.displayLastQuizDate
+                  ? `Kvíz hrán: ${formatDate(team.displayLastQuizDate)}`
+                  : undefined
+              }
             >
               {formatNumber(team.displayLastQuizPoints)}
             </td>

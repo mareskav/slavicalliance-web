@@ -39,7 +39,12 @@ export const SlavicAllianceHeader = ({
     { id: "home", href: joinUrl(siteHref, "/"), label: "Domů", icon: Trophy },
     { id: "results", href: resultsHref, label: "Výsledky", icon: BarChart3 },
     { id: "quizzes", href: joinUrl(siteHref, "/kvizy"), label: "Kvízy", icon: CalendarDays },
-    { id: "press", href: joinUrl(siteHref, "/napsali-o-nas"), label: "Napsali o nás", icon: Newspaper }
+    {
+      id: "press",
+      href: joinUrl(siteHref, "/napsali-o-nas"),
+      label: "Napsali o nás",
+      icon: Newspaper
+    }
   ]
 
   return (

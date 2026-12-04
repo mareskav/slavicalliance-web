@@ -7,7 +7,12 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 export default defineConfig({
   test: {
     environment: "node",
-    include: ["functions/**/*.test.js", "functions/**/*.test.ts", "src/**/*.test.ts", "src/**/*.test.tsx"]
+    include: [
+      "functions/**/*.test.js",
+      "functions/**/*.test.ts",
+      "src/**/*.test.ts",
+      "src/**/*.test.tsx"
+    ]
   },
   resolve: {
     alias: {

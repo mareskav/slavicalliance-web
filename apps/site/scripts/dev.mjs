@@ -24,7 +24,7 @@ const NON_PUB_NAMES = [
   "Finále Praha",
   "Kvízový pohár FINÁLE",
   "Praha a Střední Čechy finále podzim 2019",
-  "Univerzitní kvíz PRAHA Finále",
+  "Univerzitní kvíz PRAHA Finále"
 ]
 
 const npmExecPath = process.env.npm_execpath
@@ -59,7 +59,7 @@ const parseEnvFile = (filePath) => {
 const localEnv = {
   ...parseEnvFile(join(repoRoot, ".env.local")),
   ...parseEnvFile(join(siteRoot, ".env.local")),
-  ...process.env,
+  ...process.env
 }
 
 for (const [key, value] of Object.entries(localEnv)) {
@@ -75,7 +75,7 @@ const json = (response, payload, init = {}) => {
     "Cache-Control": "no-store",
     "Content-Length": Buffer.byteLength(body),
     "Content-Type": "application/json; charset=utf-8",
-    ...init.headers,
+    ...init.headers
   })
   response.end(body)
 }
@@ -207,7 +207,10 @@ const parseMarkdown = (raw) => {
       if (separator === -1) continue
 
       const key = line.slice(0, separator).trim()
-      const value = line.slice(separator + 1).trim().replace(/^["']|["']$/g, "")
+      const value = line
+        .slice(separator + 1)
+        .trim()
+        .replace(/^["']|["']$/g, "")
       if (key) data[key] = value
     }
   }
@@ -232,7 +235,7 @@ const pageFromMarkdown = (slug, raw) => {
     slug,
     title: String(data.title || "Slavic Alliance"),
     content: normalisedContent,
-    raw,
+    raw
   }
 }
 
@@ -247,7 +250,7 @@ const getQuizPool = () => {
     idleTimeoutMillis: 30000,
     query_timeout: 10000,
     statement_timeout: 10000,
-    max: 5,
+    max: 5
   })
   return quizPool
 }
@@ -267,7 +270,7 @@ const getManualResultsPool = () => {
     idleTimeoutMillis: 30000,
     query_timeout: 10000,
     statement_timeout: 10000,
-    max: 5,
+    max: 5
   })
   return manualResultsPool
 }
@@ -322,12 +325,13 @@ const mapManualResultRow = (row) => ({
   supersededByScraped: row.superseded_by_scraped === true,
   submittedBy: row.submitted_by,
   submittedAt: row.submitted_at.toISOString(),
-  updatedAt: row.updated_at.toISOString(),
+  updatedAt: row.updated_at.toISOString()
 })
 
 const todayIsoDate = () => new Date().toISOString().slice(0, 10)
 
-const isFiniteNonNegativeNumber = (value) => typeof value === "number" && Number.isFinite(value) && value >= 0
+const isFiniteNonNegativeNumber = (value) =>
+  typeof value === "number" && Number.isFinite(value) && value >= 0
 
 // Mirrors apps/site/functions/api/admin/manual-results.ts: points are
 // scored in half-point increments, doplňovačky in whole points.
@@ -397,7 +401,10 @@ const validateManualResultInput = (body) => {
   if (body.maxBodyVKole !== undefined && body.maxBodyVKole !== null && body.maxBodyVKole !== "") {
     const parsed = Number(body.maxBodyVKole)
     if (!isFiniteNonNegativeNumber(parsed) || !isHalfPointNumber(parsed)) {
-      return { ok: false, error: "Max points must be a non-negative number in half-point increments." }
+      return {
+        ok: false,
+        error: "Max points must be a non-negative number in half-point increments."
+      }
     }
     maxBodyVKole = parsed
   }
@@ -408,14 +415,29 @@ const validateManualResultInput = (body) => {
   const note = typeof body.note === "string" && body.note.trim() ? body.note.trim() : null
 
   const leagueName =
-    typeof body.leagueName === "string" && body.leagueName.trim() ? body.leagueName.trim().replace(/\s+/g, " ") : null
+    typeof body.leagueName === "string" && body.leagueName.trim()
+      ? body.leagueName.trim().replace(/\s+/g, " ")
+      : null
   if (leagueName && leagueName.length > 120) {
     return { ok: false, error: "League name is too long." }
   }
 
   return {
     ok: true,
-    value: { teamId, teamName, quizDate: body.quizDate, orderInQuiz, points, doplnovacek, clenu, maxBodyVKole, tip56Question, pub, leagueName, note },
+    value: {
+      teamId,
+      teamName,
+      quizDate: body.quizDate,
+      orderInQuiz,
+      points,
+      doplnovacek,
+      clenu,
+      maxBodyVKole,
+      tip56Question,
+      pub,
+      leagueName,
+      note
+    }
   }
 }
 
@@ -497,7 +519,7 @@ const handleLocalApi = async (request, response, pathname) => {
             order by t.placement, t.team_name
           `,
           ["Finále Praha", 10]
-        ),
+        )
       ])
       const reservations = reservationsResult.rows.map((row) => ({
         id: row.id,
@@ -512,7 +534,7 @@ const handleLocalApi = async (request, response, pathname) => {
         registeredTeamsCount: row.registered_teams_count,
         freeTablesCount: row.free_tables_count,
         totalTablesCount: row.total_tables_count,
-        scrapedAt: row.scraped_at.toISOString(),
+        scrapedAt: row.scraped_at.toISOString()
       }))
       const topTeams = topTeamsResult.rows.map((row) => ({
         placement: row.placement,
@@ -526,9 +548,9 @@ const handleLocalApi = async (request, response, pathname) => {
                 city: row.city,
                 pubName: row.pub_name,
                 pubUrl: row.pub_url,
-                reservationUrl: row.reservation_url,
+                reservationUrl: row.reservation_url
               }
-            : null,
+            : null
       }))
       json(response, { reservations, topTeams })
     } catch (error) {
@@ -678,7 +700,20 @@ const handleLocalApi = async (request, response, pathname) => {
       }
 
       try {
-        const { teamId, teamName, quizDate, orderInQuiz, points, doplnovacek, clenu, maxBodyVKole, tip56Question, pub, leagueName, note } = validation.value
+        const {
+          teamId,
+          teamName,
+          quizDate,
+          orderInQuiz,
+          points,
+          doplnovacek,
+          clenu,
+          maxBodyVKole,
+          tip56Question,
+          pub,
+          leagueName,
+          note
+        } = validation.value
         const result = await pool.query(
           `
             insert into public.quiz_manual_results
@@ -686,12 +721,30 @@ const handleLocalApi = async (request, response, pathname) => {
             values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
             returning ${manualResultColumns}
           `,
-          [teamId, teamName, quizDate, orderInQuiz, points, doplnovacek, pub, note, clenu, maxBodyVKole, tip56Question ? "1" : null, leagueName, session.role]
+          [
+            teamId,
+            teamName,
+            quizDate,
+            orderInQuiz,
+            points,
+            doplnovacek,
+            pub,
+            note,
+            clenu,
+            maxBodyVKole,
+            tip56Question ? "1" : null,
+            leagueName,
+            session.role
+          ]
         )
         json(response, { result: mapManualResultRow(result.rows[0]) }, { status: 201 })
       } catch (error) {
         if (isUniqueViolation(error)) {
-          json(response, { error: "A result for this team, date and pub already exists." }, { status: 409 })
+          json(
+            response,
+            { error: "A result for this team, date and pub already exists." },
+            { status: 409 }
+          )
           return true
         }
         console.error("manual-results POST error:", error)
@@ -744,7 +797,7 @@ const handleLocalApi = async (request, response, pathname) => {
             tip56Question: body.tip56Question,
             pub: body.pub,
             leagueName: body.leagueName,
-            note: body.note,
+            note: body.note
           })
 
           if (!validation.ok) {
@@ -775,10 +828,18 @@ const handleLocalApi = async (request, response, pathname) => {
           `,
           [
             body.id,
-            body.teamId === undefined ? null : body.teamId === null || body.teamId === "" ? null : Number(body.teamId),
+            body.teamId === undefined
+              ? null
+              : body.teamId === null || body.teamId === ""
+                ? null
+                : Number(body.teamId),
             typeof body.teamName === "string" ? body.teamName.trim() : null,
             typeof body.quizDate === "string" ? body.quizDate : null,
-            body.points === undefined ? null : body.points === null || body.points === "" ? null : Number(body.points),
+            body.points === undefined
+              ? null
+              : body.points === null || body.points === ""
+                ? null
+                : Number(body.points),
             body.doplnovacek === undefined
               ? null
               : body.doplnovacek === null || body.doplnovacek === ""
@@ -786,11 +847,23 @@ const handleLocalApi = async (request, response, pathname) => {
                 : Number(body.doplnovacek),
             typeof body.pub === "string" ? body.pub.trim() : null,
             typeof body.note === "string" ? body.note.trim() : null,
-            body.orderInQuiz === undefined ? null : body.orderInQuiz === null || body.orderInQuiz === "" ? null : Number(body.orderInQuiz),
-            body.clenu === undefined ? null : body.clenu === null || body.clenu === "" ? null : Number(body.clenu),
-            body.maxBodyVKole === undefined ? null : body.maxBodyVKole === null || body.maxBodyVKole === "" ? null : Number(body.maxBodyVKole),
+            body.orderInQuiz === undefined
+              ? null
+              : body.orderInQuiz === null || body.orderInQuiz === ""
+                ? null
+                : Number(body.orderInQuiz),
+            body.clenu === undefined
+              ? null
+              : body.clenu === null || body.clenu === ""
+                ? null
+                : Number(body.clenu),
+            body.maxBodyVKole === undefined
+              ? null
+              : body.maxBodyVKole === null || body.maxBodyVKole === ""
+                ? null
+                : Number(body.maxBodyVKole),
             typeof body.tip56Question === "boolean" ? body.tip56Question : null,
-            typeof body.leagueName === "string" ? body.leagueName.trim().replace(/\s+/g, " ") : null,
+            typeof body.leagueName === "string" ? body.leagueName.trim().replace(/\s+/g, " ") : null
           ]
         )
 
@@ -831,7 +904,11 @@ const handleLocalApi = async (request, response, pathname) => {
       return true
     }
 
-    json(response, { authenticated: true, role }, { headers: { "Set-Cookie": createSessionCookie(role) } })
+    json(
+      response,
+      { authenticated: true, role },
+      { headers: { "Set-Cookie": createSessionCookie(role) } }
+    )
     return true
   }
 
@@ -886,7 +963,10 @@ const handleLocalApi = async (request, response, pathname) => {
 
 const proxyToNext = async (request, response) => {
   const target = new URL(request.url || "/", `http://${host}:${nextPort}`)
-  const body = request.method === "GET" || request.method === "HEAD" ? undefined : await readRequestBody(request)
+  const body =
+    request.method === "GET" || request.method === "HEAD"
+      ? undefined
+      : await readRequestBody(request)
   const headers = new Headers(request.headers)
   headers.set("host", `${host}:${nextPort}`)
   headers.set("x-forwarded-host", `${host}:${publicPort}`)
@@ -901,7 +981,7 @@ const proxyToNext = async (request, response) => {
         body,
         headers,
         method: request.method,
-        redirect: "manual",
+        redirect: "manual"
       })
       break
     } catch (error) {
@@ -940,7 +1020,7 @@ const proxyUpgradeToNext = (request, socket, head) => {
           ...request.headers,
           host: `${host}:${nextPort}`,
           "x-forwarded-host": `${host}:${publicPort}`,
-          "x-forwarded-proto": "http",
+          "x-forwarded-proto": "http"
         })
           .map(([key, value]) =>
             Array.isArray(value) ? `${key}: ${value.join(", ")}` : `${key}: ${value}`
@@ -969,7 +1049,7 @@ const terminate = (processToStop) => {
   if (process.platform === "win32" && processToStop.pid) {
     spawn("taskkill.exe", ["/pid", String(processToStop.pid), "/t", "/f"], {
       stdio: "ignore",
-      windowsHide: true,
+      windowsHide: true
     })
     return
   }
@@ -982,7 +1062,7 @@ const next = spawn(
   npmArgs(["run", "dev:next", "--", "--hostname", host, "--port", String(nextPort)]),
   {
     stdio: "inherit",
-    shell: false,
+    shell: false
   }
 )
 

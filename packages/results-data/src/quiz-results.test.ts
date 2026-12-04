@@ -44,13 +44,21 @@ describe("mapCombinedQuizResultRow", () => {
   })
 
   it("nulls out the quiz details link for manual rows even if a raw value slipped through", () => {
-    const result = mapCombinedQuizResultRow({ ...baseRow, source: "manual", quiz_details_id: "999" })
+    const result = mapCombinedQuizResultRow({
+      ...baseRow,
+      source: "manual",
+      quiz_details_id: "999"
+    })
 
     expect(result.quizDetailsUrl).toBeNull()
   })
 
   it("builds a quiz details link for scraped rows", () => {
-    const result = mapCombinedQuizResultRow({ ...baseRow, source: "scraped", quiz_details_id: "123" })
+    const result = mapCombinedQuizResultRow({
+      ...baseRow,
+      source: "scraped",
+      quiz_details_id: "123"
+    })
 
     expect(result.quizDetailsUrl).toContain("123")
   })

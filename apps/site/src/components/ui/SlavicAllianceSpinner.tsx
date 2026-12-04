@@ -7,7 +7,7 @@ type SlavicAllianceSpinnerProps = {
 
 export const SlavicAllianceSpinner = ({
   logoSrc = "/slavic_alliance.svg",
-  label = "Načítání",
+  label = "Načítání"
 }: SlavicAllianceSpinnerProps) => {
   return (
     <div

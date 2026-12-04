@@ -14,9 +14,9 @@ export const onRequestPost = async ({ request, env }) => {
       { authenticated: true, role },
       {
         headers: {
-          "Set-Cookie": await createSessionCookie(env, role),
-        },
-      },
+          "Set-Cookie": await createSessionCookie(env, role)
+        }
+      }
     )
   } catch (error) {
     return json({ error: error instanceof Error ? error.message : "Login failed" }, { status: 500 })

@@ -30,7 +30,10 @@ const parseEnvFile = (filePath: string): Record<string, string> => {
 }
 
 const repoRoot = join(__dirname, "../..")
-const localEnv = { ...parseEnvFile(join(repoRoot, ".env.local")), ...parseEnvFile(join(__dirname, ".env.local")) }
+const localEnv = {
+  ...parseEnvFile(join(repoRoot, ".env.local")),
+  ...parseEnvFile(join(__dirname, ".env.local"))
+}
 
 for (const [key, value] of Object.entries(localEnv)) {
   if (value && process.env[key] === undefined) {

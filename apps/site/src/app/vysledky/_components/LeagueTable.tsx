@@ -36,10 +36,26 @@ export const LeagueTable = ({
           <tr>
             <th
               className="w-14 px-1.5 py-3 font-semibold sm:px-2 md:w-28 md:px-5"
-              aria-sort={sort === "placement" ? (direction === "asc" ? "ascending" : "descending") : undefined}
+              aria-sort={
+                sort === "placement"
+                  ? direction === "asc"
+                    ? "ascending"
+                    : "descending"
+                  : undefined
+              }
             >
               <SortHeader
-                href={getLeagueSortHref(teamName, "placement", sort, direction, pageSize, cutCount, selectedRoundCount, "asc", leagueId)}
+                href={getLeagueSortHref(
+                  teamName,
+                  "placement",
+                  sort,
+                  direction,
+                  pageSize,
+                  cutCount,
+                  selectedRoundCount,
+                  "asc",
+                  leagueId
+                )}
                 label="Pořadí"
                 isActive={sort === "placement"}
                 direction={direction}
@@ -47,10 +63,22 @@ export const LeagueTable = ({
             </th>
             <th
               className="px-1.5 py-3 font-semibold sm:px-2 md:px-5"
-              aria-sort={sort === "team" ? (direction === "asc" ? "ascending" : "descending") : undefined}
+              aria-sort={
+                sort === "team" ? (direction === "asc" ? "ascending" : "descending") : undefined
+              }
             >
               <SortHeader
-                href={getLeagueSortHref(teamName, "team", sort, direction, pageSize, cutCount, selectedRoundCount, "asc", leagueId)}
+                href={getLeagueSortHref(
+                  teamName,
+                  "team",
+                  sort,
+                  direction,
+                  pageSize,
+                  cutCount,
+                  selectedRoundCount,
+                  "asc",
+                  leagueId
+                )}
                 label="Tým"
                 isActive={sort === "team"}
                 direction={direction}
@@ -58,10 +86,22 @@ export const LeagueTable = ({
             </th>
             <th
               className="w-16 px-1.5 py-3 text-right font-semibold sm:px-2 md:w-36 md:px-5"
-              aria-sort={sort === "points" ? (direction === "asc" ? "ascending" : "descending") : undefined}
+              aria-sort={
+                sort === "points" ? (direction === "asc" ? "ascending" : "descending") : undefined
+              }
             >
               <SortHeader
-                href={getLeagueSortHref(teamName, "points", sort, direction, pageSize, cutCount, selectedRoundCount, "desc", leagueId)}
+                href={getLeagueSortHref(
+                  teamName,
+                  "points",
+                  sort,
+                  direction,
+                  pageSize,
+                  cutCount,
+                  selectedRoundCount,
+                  "desc",
+                  leagueId
+                )}
                 label={
                   <>
                     <span className="md:hidden">Body</span>
@@ -85,10 +125,22 @@ export const LeagueTable = ({
             ) : null}
             <th
               className="w-20 px-1.5 py-3 text-right font-semibold sm:px-2 md:w-44 md:px-5"
-              aria-sort={sort === "rounds" ? (direction === "asc" ? "ascending" : "descending") : undefined}
+              aria-sort={
+                sort === "rounds" ? (direction === "asc" ? "ascending" : "descending") : undefined
+              }
             >
               <SortHeader
-                href={getLeagueSortHref(teamName, "rounds", sort, direction, pageSize, cutCount, selectedRoundCount, "desc", leagueId)}
+                href={getLeagueSortHref(
+                  teamName,
+                  "rounds",
+                  sort,
+                  direction,
+                  pageSize,
+                  cutCount,
+                  selectedRoundCount,
+                  "desc",
+                  leagueId
+                )}
                 label={
                   <>
                     <span className="md:hidden">Kola</span>
@@ -135,7 +187,11 @@ export const LeagueTable = ({
               </td>
               <td
                 className="px-1.5 py-2.5 text-right font-semibold text-white/76 sm:px-2 md:px-5 md:py-3"
-                title={team.displayLastQuizDate ? `Kvíz hrán: ${formatDate(team.displayLastQuizDate)}` : undefined}
+                title={
+                  team.displayLastQuizDate
+                    ? `Kvíz hrán: ${formatDate(team.displayLastQuizDate)}`
+                    : undefined
+                }
               >
                 {formatNumber(team.displayLastQuizPoints)}
               </td>

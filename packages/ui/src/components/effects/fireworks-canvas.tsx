@@ -36,7 +36,8 @@ const baseFrameMs = 1000 / 60
 const maxParticles = 128
 const fireworkHues = [0, 24, 42, 55, 88, 128, 176, 205, 246, 284, 322]
 
-const getFireworkHue = () => fireworkHues[Math.floor(Math.random() * fireworkHues.length)] + randomBetween(-7, 7)
+const getFireworkHue = () =>
+  fireworkHues[Math.floor(Math.random() * fireworkHues.length)] + randomBetween(-7, 7)
 
 const getViewportIntensity = (width: number, height: number) => {
   const area = width * height
@@ -86,7 +87,9 @@ const getCandidateOrigin = (width: number, height: number, compact: boolean): Bu
     const topBand = Math.random() > 0.42
     return {
       x: randomBetween(width * 0.08, width * 0.92),
-      y: topBand ? randomBetween(height * 0.1, height * 0.3) : randomBetween(height * 0.76, height * 0.92)
+      y: topBand
+        ? randomBetween(height * 0.1, height * 0.3)
+        : randomBetween(height * 0.76, height * 0.92)
     }
   }
 
@@ -108,7 +111,9 @@ const getBurstOrigin = (
 
   for (let i = 0; i < 12; i += 1) {
     const origin = getCandidateOrigin(width, height, compact)
-    const farEnough = existingOrigins.every((other) => Math.hypot(origin.x - other.x, origin.y - other.y) >= minDistance)
+    const farEnough = existingOrigins.every(
+      (other) => Math.hypot(origin.x - other.x, origin.y - other.y) >= minDistance
+    )
 
     if (farEnough && !isInsideAvoidedArea(origin, avoidRects, avoidMargin)) {
       return origin
@@ -119,17 +124,29 @@ const getBurstOrigin = (
   if (!first) {
     return {
       x: randomBetween(width * 0.06, width * 0.94),
-      y: compact ? randomBetween(height * 0.1, height * 0.28) : randomBetween(height * 0.08, height * 0.68)
+      y: compact
+        ? randomBetween(height * 0.1, height * 0.28)
+        : randomBetween(height * 0.08, height * 0.68)
     }
   }
 
   return {
-    x: first.x < width / 2 ? randomBetween(width * 0.62, width * 0.94) : randomBetween(width * 0.06, width * 0.38),
-    y: compact ? randomBetween(height * 0.1, height * 0.28) : randomBetween(height * 0.12, height * 0.68)
+    x:
+      first.x < width / 2
+        ? randomBetween(width * 0.62, width * 0.94)
+        : randomBetween(width * 0.06, width * 0.38),
+    y: compact
+      ? randomBetween(height * 0.1, height * 0.28)
+      : randomBetween(height * 0.12, height * 0.68)
   }
 }
 
-const spawnBurst = (particles: Particle[], width: number, height: number, origin = getBurstOrigin(width, height)) => {
+const spawnBurst = (
+  particles: Particle[],
+  width: number,
+  height: number,
+  origin = getBurstOrigin(width, height)
+) => {
   const { x, y } = origin
   const hue = getFireworkHue()
   const count = Math.round(randomBetween(30, 42))
@@ -214,7 +231,8 @@ export const FireworksCanvas = ({ enabled }: { enabled: boolean }) => {
     const draw = (time: number) => {
       animationId = requestAnimationFrame(draw)
 
-      if (lastFrameAt > 0 && time - lastFrameAt < (compact ? compactFrameMs : desktopFrameMs)) return
+      if (lastFrameAt > 0 && time - lastFrameAt < (compact ? compactFrameMs : desktopFrameMs))
+        return
 
       const elapsed = lastFrameAt > 0 ? time - lastFrameAt : baseFrameMs
       const frameStep = Math.min(2, elapsed / baseFrameMs)
@@ -256,7 +274,10 @@ export const FireworksCanvas = ({ enabled }: { enabled: boolean }) => {
         context.strokeStyle = `hsla(${particle.hue}, 96%, 72%, ${tailAlpha})`
         context.lineWidth = Math.max(0.45, particle.size * 0.58 * (1 - progress * 0.45))
         context.lineCap = "round"
-        context.moveTo(particle.x - particle.vx * particle.trail, particle.y - particle.vy * particle.trail)
+        context.moveTo(
+          particle.x - particle.vx * particle.trail,
+          particle.y - particle.vy * particle.trail
+        )
         context.lineTo(particle.x, particle.y)
         context.stroke()
 

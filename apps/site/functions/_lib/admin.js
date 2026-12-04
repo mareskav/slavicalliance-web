@@ -106,4 +106,12 @@ const isAuthenticated = async (request, env) => (await getSession(request, env))
 
 const isAdmin = async (request, env) => (await getSession(request, env))?.role === "admin"
 
-export { clearSessionCookie, createSessionCookie, getSession, isAdmin, isAuthenticated, json, requiredEnv }
+export {
+  clearSessionCookie,
+  createSessionCookie,
+  getSession,
+  isAdmin,
+  isAuthenticated,
+  json,
+  requiredEnv
+}

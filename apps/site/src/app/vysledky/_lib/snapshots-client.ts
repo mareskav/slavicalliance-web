@@ -21,7 +21,9 @@ const fetchSnapshot = <T>(path: string): Promise<T> => {
     return cached as Promise<T>
   }
 
-  const url = fresh ? `${resultsDataBaseUrl}/${path}?t=${Date.now()}` : `${resultsDataBaseUrl}/${path}`
+  const url = fresh
+    ? `${resultsDataBaseUrl}/${path}?t=${Date.now()}`
+    : `${resultsDataBaseUrl}/${path}`
   const request = fetch(url, fresh ? { cache: "no-store" } : undefined).then((response) => {
     if (!response.ok) {
       throw new Error(`Snapshot ${path} failed with HTTP ${response.status}`)
@@ -39,7 +41,7 @@ const fetchSnapshot = <T>(path: string): Promise<T> => {
 
 type SnapshotState<T> = { path: string | null; data?: T; failed: boolean }
 
-export const useSnapshot = <T,>(path: string | null) => {
+export const useSnapshot = <T>(path: string | null) => {
   const [state, setState] = useState<SnapshotState<T>>({ path: null, failed: false })
 
   useEffect(() => {

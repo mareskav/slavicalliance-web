@@ -29,15 +29,15 @@ identitu pouze podle shody jména, protože by to vrátilo původní chybu.
 
 Ověření nad rozpracovanou lokální DB `quiz-scrapper` k 16. 10.:
 
-| Tým / profil | Body | Kvízů |
-|---|---:|---:|
-| Vořežpruti / 566 / The Pub Praha 2 | 215,5 | 5 |
-| Vořežpruti / 919 / Beachklub Ládví | 55,5 | 2 |
-| Tichá skupina / 539 / The Pub Praha 2 | 215,5 | 5 |
-| Tichá skupina / 1154 / Český Dvůr | 104,5 | 3 |
-| Slavic Alliance / 1306 / více podniků | 219 | 5 |
-| Avataři / 966 | 206 | 5 |
-| Teraz naozaj vážne / 657 | 205,5 | 5 |
+| Tým / profil                          |  Body | Kvízů |
+| ------------------------------------- | ----: | ----: |
+| Vořežpruti / 566 / The Pub Praha 2    | 215,5 |     5 |
+| Vořežpruti / 919 / Beachklub Ládví    |  55,5 |     2 |
+| Tichá skupina / 539 / The Pub Praha 2 | 215,5 |     5 |
+| Tichá skupina / 1154 / Český Dvůr     | 104,5 |     3 |
+| Slavic Alliance / 1306 / více podniků |   219 |     5 |
+| Avataři / 966                         |   206 |     5 |
+| Teraz naozaj vážne / 657              | 205,5 |     5 |
 
 Jde o lokální stav a kontrolované příklady, nikoli certifikaci celé sezony.
 Oprava štítků speciálů proběhla v `quiz-scrapper`. Zdrojové odkazy Podrobnosti

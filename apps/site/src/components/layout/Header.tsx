@@ -3,7 +3,11 @@
 import { SlavicAllianceHeader as SharedSlavicAllianceHeader } from "@repo/ui/components/layout/slavic-alliance-header"
 import { usePathname } from "next/navigation"
 
-export const SlavicAllianceHeader = ({ achievementLabel }: { achievementLabel?: string | null }) => {
+export const SlavicAllianceHeader = ({
+  achievementLabel
+}: {
+  achievementLabel?: string | null
+}) => {
   const pathname = usePathname()
   const activeItem = pathname.startsWith("/kvizy")
     ? "quizzes"

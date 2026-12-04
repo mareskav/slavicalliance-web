@@ -116,7 +116,13 @@ describe("updateManualResult", () => {
   })
 
   it("writes an explicit null for a nullable field, distinct from omitting it", async () => {
-    await updateManualResult("1", { pub: null, note: null, teamId: null, points: null, doplnovacek: null })
+    await updateManualResult("1", {
+      pub: null,
+      note: null,
+      teamId: null,
+      points: null,
+      doplnovacek: null
+    })
 
     const [sql, values] = queryManualResultsDatabase.mock.calls[0]
     expect(sql).toContain("pub = $")

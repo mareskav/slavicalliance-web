@@ -44,7 +44,10 @@ const pluralizeReservations = (count: number) => {
 }
 
 const normalize = (value: string) =>
-  value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("cs-CZ")
+  value
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLocaleLowerCase("cs-CZ")
 
 export const TeamReservationLookup = ({ teams }: Props) => {
   const [query, setQuery] = useState("")
@@ -75,7 +78,7 @@ export const TeamReservationLookup = ({ teams }: Props) => {
   }, [])
 
   const selectedTeam = selectedTeamName
-    ? teams.find((team) => team.teamName === selectedTeamName) ?? null
+    ? (teams.find((team) => team.teamName === selectedTeamName) ?? null)
     : null
 
   const selectTeam = (teamName: string) => {
@@ -119,9 +122,7 @@ export const TeamReservationLookup = ({ teams }: Props) => {
     <section className="space-y-4">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-2xl font-bold text-white">Najít tým</h2>
-        <span className="text-xs font-semibold text-white/45">
-          Kdy tým hraje příští kvíz
-        </span>
+        <span className="text-xs font-semibold text-white/45">Kdy tým hraje příští kvíz</span>
       </div>
 
       <div className="flex w-full flex-col gap-3 rounded-lg border border-white/10 bg-white/[0.045] p-4 shadow-2xl shadow-sky-950/10 sm:flex-row sm:items-center">
@@ -147,9 +148,7 @@ export const TeamReservationLookup = ({ teams }: Props) => {
             aria-controls="kvizy-team-options"
             aria-expanded={isOpen}
             aria-activedescendant={
-              isOpen && filteredTeams[activeIndex]
-                ? `kvizy-team-option-${activeIndex}`
-                : undefined
+              isOpen && filteredTeams[activeIndex] ? `kvizy-team-option-${activeIndex}` : undefined
             }
             autoComplete="off"
             placeholder="Začni psát název týmu..."
@@ -222,7 +221,8 @@ export const TeamReservationLookup = ({ teams }: Props) => {
                       <span className="min-w-0">
                         <span className="block truncate font-semibold">{team.teamName}</span>
                         <span className="block text-xs font-medium text-white/42">
-                          {team.reservations.length} {pluralizeReservations(team.reservations.length)}
+                          {team.reservations.length}{" "}
+                          {pluralizeReservations(team.reservations.length)}
                           {next ? ` · nejbližší ${formatShortDate(next.quizDate)}` : ""}
                         </span>
                       </span>
@@ -261,7 +261,9 @@ export const TeamReservationLookup = ({ teams }: Props) => {
                     </span>
                     <span className="text-xs font-medium text-white/45">
                       {formatFullDate(reservation.quizDate)}
-                      {reservation.quizTime ? ` · od ${formatTime(reservation.quizTime)}` : " · čas bude upřesněn"}
+                      {reservation.quizTime
+                        ? ` · od ${formatTime(reservation.quizTime)}`
+                        : " · čas bude upřesněn"}
                     </span>
                   </div>
                   <div className="mt-2 flex items-start justify-between gap-2">
@@ -286,9 +288,7 @@ export const TeamReservationLookup = ({ teams }: Props) => {
               ))}
             </ul>
           ) : (
-            <p className="mt-3 text-sm font-medium text-white/48">
-              Žádná nadcházející rezervace.
-            </p>
+            <p className="mt-3 text-sm font-medium text-white/48">Žádná nadcházející rezervace.</p>
           )}
         </div>
       ) : null}

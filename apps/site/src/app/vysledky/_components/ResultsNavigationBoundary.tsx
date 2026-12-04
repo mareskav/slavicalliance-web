@@ -3,7 +3,10 @@
 import { ReactNode, useEffect, useMemo, useRef, useState } from "react"
 import { usePathname, useSearchParams } from "next/navigation"
 
-import { ResultsNavigationProvider, type PendingResultsNavigation } from "./ResultsNavigationContext"
+import {
+  ResultsNavigationProvider,
+  type PendingResultsNavigation
+} from "./ResultsNavigationContext"
 import { ResultsLoadingSkeleton } from "./ResultsLoadingSkeleton"
 
 type PendingState = PendingResultsNavigation & { origin: string }
