@@ -78,6 +78,9 @@ const sortOptions: { key: SortKey; label: string }[] = [
 ]
 
 export const TopTeamsList = ({ teams }: Props) => {
+  // Reads today's date while rendering; React Compiler would keep it from an earlier render.
+  "use no memo"
+
   const [sortKey, setSortKey] = useState<SortKey>("placement")
 
   const sortedTeams = useMemo(() => {

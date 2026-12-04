@@ -66,6 +66,9 @@ const Stat = ({ label, value }: { label: string; value: string }) => (
 )
 
 export const QuizReservationsClient = () => {
+  // Reads today's date while rendering; React Compiler would keep it from an earlier render.
+  "use no memo"
+
   const [state, setState] = useState<
     | { status: "loading" }
     | { status: "error" }
