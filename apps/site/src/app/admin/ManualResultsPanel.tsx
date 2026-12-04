@@ -456,6 +456,8 @@ const ManualResultsPanel = () => {
   }
 
   useEffect(() => {
+    // One load on mount; the loaders are also reused by the buttons.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadResults()
     loadPubNames()
     loadLeagueNames()

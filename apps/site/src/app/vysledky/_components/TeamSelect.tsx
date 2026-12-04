@@ -41,13 +41,18 @@ export const TeamSelect = ({ teams, selectedTeamId, selectedTeamName }: TeamSele
     return teams.filter((team) => normalizeSearchValue(team.teamName).includes(normalizedQuery))
   }, [query, teams])
 
-  useEffect(() => {
+  // Adjusted while rendering (not in an effect): a new selection resets the input text,
+  // and new input text resets the highlighted option.
+  const [syncedName, setSyncedName] = useState(selectedTeamName)
+  if (syncedName !== selectedTeamName) {
+    setSyncedName(selectedTeamName)
     setQuery(selectedTeamName)
-  }, [selectedTeamName])
-
-  useEffect(() => {
+  }
+  const [syncedQuery, setSyncedQuery] = useState(query)
+  if (syncedQuery !== query) {
+    setSyncedQuery(query)
     setActiveIndex(0)
-  }, [query])
+  }
 
   useEffect(() => {
     const handlePointerDown = (event: PointerEvent) => {

@@ -19,13 +19,24 @@
     "test": "npm run test:site && npm run test:data",
     "test:site": "npm --workspace apps/site run test",
     "test:data": "npm --workspace packages/results-data run test",
-    "test:e2e": "npm --workspace apps/site run test:e2e"
+    "test:e2e": "npm --workspace apps/site run test:e2e",
+    "lint": "eslint .",
+    "typecheck": "npm --workspace apps/site run typecheck && npm --workspace packages/results-data run typecheck"
   },
   "devDependencies": {
-    "@aws-sdk/client-s3": "^3.1146.0",
+    "@aws-sdk/client-s3": "^3.1174.0",
+    "@eslint/js": "^9.39.5",
+    "@typescript/native": "npm:typescript@^7.0.2",
     "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "16.4.6",
     "eslint-config-prettier": "^10.1.8",
-    "prettier": "^3.8.3",
-    "vitest": "^3.2.4"
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "vitest": "^5.1.1"
+  },
+  "engines": {
+    "node": ">=22.12.0"
   }
 }

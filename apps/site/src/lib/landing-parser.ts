@@ -35,7 +35,7 @@ const getCurrentSectionHeading = (text: string): string | null => {
 const isCurrentSectionHeading = (text: string): boolean => getCurrentSectionHeading(text) !== null;
 
 const extractYearKey = (text: string): string | null => {
-  const seasonMatch = text.match(/\b(20\d{2})[\/\-](?:20)?(\d{2})\b/);
+  const seasonMatch = text.match(/\b(20\d{2})[/-](?:20)?(\d{2})\b/);
   if (seasonMatch) return `${seasonMatch[1]}/${seasonMatch[2].slice(-2)}`;
   const yearMatch = text.match(/\b(20\d{2})\b/);
   return yearMatch ? yearMatch[1] : null;

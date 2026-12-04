@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
-import { ArrowUpRight, Facebook, Newspaper } from "lucide-react"
+import { ArrowUpRight, Newspaper } from "lucide-react"
+import { Facebook } from "@/components/icons/Facebook"
 
 import { getPressMentions, getShareImage } from "@/lib/press"
 
