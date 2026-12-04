@@ -33,9 +33,7 @@ export const TimelineEventCard = ({
     </div>
 
     <div className="w-full px-5 pt-5 pb-3">
-      <span className="mb-3 block text-2xl font-bold text-sky-300/80">
-        {event.displayYear}
-      </span>
+      <span className="mb-3 block text-2xl font-bold text-sky-300/80">{event.displayYear}</span>
       <div className="rounded-2xl border border-white/8 bg-linear-to-br from-white/5 to-white/2 px-5 py-5 shadow-lg shadow-black/20">
         <ul className="space-y-3.5">
           {event.highlights.map((item, highlightIndex) => {

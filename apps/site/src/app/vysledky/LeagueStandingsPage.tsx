@@ -115,7 +115,7 @@ export const LeagueStandingsPage = ({
         ? `Seřazeno podle názvu týmu ${direction === "asc" ? "vzestupně" : "sestupně"}.`
         : sort === "rounds"
           ? `Seřazeno podle počtu odehraných kol ${direction === "asc" ? "vzestupně" : "sestupně"}.`
-        : `Seřazeno podle ${useCuts ? "součtu bodů po škrtech" : "součtu bodů"} ${direction === "asc" ? "vzestupně" : "sestupně"}.`
+          : `Seřazeno podle ${useCuts ? "součtu bodů po škrtech" : "součtu bodů"} ${direction === "asc" ? "vzestupně" : "sestupně"}.`
   const navigationKey = [
     "league",
     standings.leagueId,
@@ -130,117 +130,117 @@ export const LeagueStandingsPage = ({
   return (
     <ResultsNavigationBoundary key={navigationKey}>
       <div className="space-y-8 font-sans">
-      <section className="space-y-8">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <ViewSwitch activeView="league" teamName={teamName} />
-          <div className="flex w-full shrink-0 flex-col items-stretch gap-2 sm:w-auto sm:min-w-40 lg:items-end">
-            {standings.leagueUrl ? (
-              <a
-                href={standings.leagueUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-sky-100/18 bg-sky-100/10 px-3 text-sm font-semibold text-sky-50/82 transition hover:bg-sky-100/15 hover:text-white"
-              >
-                Detail soutěže
-                <ArrowUpRight className="h-4 w-4" />
-              </a>
-            ) : null}
+        <section className="space-y-8">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+            <ViewSwitch activeView="league" teamName={teamName} />
+            <div className="flex w-full shrink-0 flex-col items-stretch gap-2 sm:w-auto sm:min-w-40 lg:items-end">
+              {standings.leagueUrl ? (
+                <a
+                  href={standings.leagueUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-sky-100/18 bg-sky-100/10 px-3 text-sm font-semibold text-sky-50/82 transition hover:bg-sky-100/15 hover:text-white"
+                >
+                  Detail soutěže
+                  <ArrowUpRight className="h-4 w-4" />
+                </a>
+              ) : null}
+            </div>
           </div>
-        </div>
 
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-8 xl:grid-cols-[minmax(0,1fr)_480px]">
-          <div className="order-2 min-w-0 lg:order-1">
-            <h1 className="text-4xl font-bold tracking-tight text-white sm:text-4xl">
-              {leagueDisplayName}
-            </h1>
-            {standings.lastResultDate ? (
-              <p className="mt-3 text-sm text-white/40">
-                Data aktualizována{" "}
-                {new Intl.DateTimeFormat("cs-CZ", {
-                  day: "numeric",
-                  month: "numeric",
-                  year: "numeric",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  timeZone: "Europe/Prague"
-                }).format(new Date(standings.lastResultDate))}
-              </p>
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-8 xl:grid-cols-[minmax(0,1fr)_480px]">
+            <div className="order-2 min-w-0 lg:order-1">
+              <h1 className="text-4xl font-bold tracking-tight text-white sm:text-4xl">
+                {leagueDisplayName}
+              </h1>
+              {standings.lastResultDate ? (
+                <p className="mt-3 text-sm text-white/40">
+                  Data aktualizována{" "}
+                  {new Intl.DateTimeFormat("cs-CZ", {
+                    day: "numeric",
+                    month: "numeric",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    timeZone: "Europe/Prague"
+                  }).format(new Date(standings.lastResultDate))}
+                </p>
+              ) : null}
+            </div>
+            {defaultLeagueId ? (
+              <div className="order-1 lg:order-2">
+                <LeagueSelect
+                  leagues={leagues}
+                  selectedLeagueId={standings.leagueId}
+                  defaultLeagueId={defaultLeagueId}
+                />
+              </div>
             ) : null}
           </div>
-          {defaultLeagueId ? (
-            <div className="order-1 lg:order-2">
-              <LeagueSelect
-                leagues={leagues}
-                selectedLeagueId={standings.leagueId}
-                defaultLeagueId={defaultLeagueId}
+        </section>
+
+        <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <StatCard label="Termín ligy" value={`${leaguePeriodStart} - ${leaguePeriodStop}`} />
+          <StatCard label="Celkem kol" value={formatNumber(standings.totalRounds)} />
+          <StatCard label="Týmů v soutěži" value={formatNumber(standings.teams.length)} />
+          <StatCard label="Hospod" value={formatNumber(standings.totalPubs)} />
+        </section>
+
+        <section>
+          <div className="overflow-hidden rounded-lg border border-white/10 bg-white/4">
+            <div className="flex flex-col gap-4 border-b border-white/10 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+              <div>
+                <div className="flex items-center gap-2">
+                  <ListChecks className="h-5 w-5 text-sky-100/72" />
+                  <h2 className="text-2xl font-bold text-white">Pořadí týmů</h2>
+                </div>
+                <p className="mt-1 text-sm text-white/58">{sortDescription}</p>
+              </div>
+              <LeagueTableControls
+                teamName={teamName}
+                pageSize={pageSize}
+                sort={sort}
+                direction={direction}
+                cutCount={cutCount}
+                selectedRoundCount={selectedRoundCount}
+                playedRounds={standings.playedRounds}
+                currentPage={currentPage}
+                leagueId={selectedLeagueIdParam}
               />
             </div>
-          ) : null}
-        </div>
-      </section>
-
-      <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatCard label="Termín ligy" value={`${leaguePeriodStart} - ${leaguePeriodStop}`} />
-        <StatCard label="Celkem kol" value={formatNumber(standings.totalRounds)} />
-        <StatCard label="Týmů v soutěži" value={formatNumber(standings.teams.length)} />
-        <StatCard label="Hospod" value={formatNumber(standings.totalPubs)} />
-      </section>
-
-      <section>
-        <div className="overflow-hidden rounded-lg border border-white/10 bg-white/4">
-          <div className="flex flex-col gap-4 border-b border-white/10 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <div className="flex items-center gap-2">
-                <ListChecks className="h-5 w-5 text-sky-100/72" />
-                <h2 className="text-2xl font-bold text-white">Pořadí týmů</h2>
-              </div>
-              <p className="mt-1 text-sm text-white/58">{sortDescription}</p>
-            </div>
-            <LeagueTableControls
-              teamName={teamName}
-              pageSize={pageSize}
+            <LeagueTable
+              teams={paginatedTeams}
               sort={sort}
               direction={direction}
               cutCount={cutCount}
+              teamName={teamName}
+              pageSize={pageSize}
               selectedRoundCount={selectedRoundCount}
-              playedRounds={standings.playedRounds}
-              currentPage={currentPage}
               leagueId={selectedLeagueIdParam}
             />
+            <TableFooter
+              rangeStart={resultRangeStart}
+              rangeEnd={resultRangeEnd}
+              total={totalResults}
+              pageSize={pageSize}
+              currentPage={currentPage}
+              totalPages={totalPages}
+              visiblePages={visiblePages}
+              getPageHref={(p) =>
+                getLeaguePaginationHref(
+                  teamName,
+                  p,
+                  pageSize,
+                  cutCount,
+                  selectedRoundCount,
+                  sort,
+                  direction,
+                  selectedLeagueIdParam
+                )
+              }
+            />
           </div>
-          <LeagueTable
-            teams={paginatedTeams}
-            sort={sort}
-            direction={direction}
-            cutCount={cutCount}
-            teamName={teamName}
-            pageSize={pageSize}
-            selectedRoundCount={selectedRoundCount}
-            leagueId={selectedLeagueIdParam}
-          />
-          <TableFooter
-            rangeStart={resultRangeStart}
-            rangeEnd={resultRangeEnd}
-            total={totalResults}
-            pageSize={pageSize}
-            currentPage={currentPage}
-            totalPages={totalPages}
-            visiblePages={visiblePages}
-            getPageHref={(p) =>
-              getLeaguePaginationHref(
-                teamName,
-                p,
-                pageSize,
-                cutCount,
-                selectedRoundCount,
-                sort,
-                direction,
-                selectedLeagueIdParam
-              )
-            }
-          />
-        </div>
-      </section>
+        </section>
       </div>
     </ResultsNavigationBoundary>
   )

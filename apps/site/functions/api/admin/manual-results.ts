@@ -6,7 +6,14 @@ import {
   updateManualResult,
   type ManualResultInput
 } from "../../../../../packages/results-data/src/manual-results"
-import { applyDbEnv, getSession, isOriginAllowed, json, refreshSnapshotsInBackground, type ResultsEnv } from "../../_shared/results-db"
+import {
+  applyDbEnv,
+  getSession,
+  isOriginAllowed,
+  json,
+  refreshSnapshotsInBackground,
+  type ResultsEnv
+} from "../../_shared/results-db"
 
 interface Context {
   env: ResultsEnv
@@ -36,9 +43,7 @@ type ManualResultRequestBody = {
   note?: unknown
 }
 
-type ValidationResult =
-  | { ok: true; value: ManualResultInput }
-  | { ok: false; error: string }
+type ValidationResult = { ok: true; value: ManualResultInput } | { ok: false; error: string }
 
 const todayIsoDate = () => new Date().toISOString().slice(0, 10)
 
@@ -106,7 +111,10 @@ const validateManualResultInput = (body: ManualResultRequestBody): ValidationRes
   if (body.maxBodyVKole !== undefined && body.maxBodyVKole !== null && body.maxBodyVKole !== "") {
     const parsed = Number(body.maxBodyVKole)
     if (!isFiniteNonNegativeNumber(parsed) || !isHalfPointNumber(parsed)) {
-      return { ok: false, error: "Max points must be a non-negative number in half-point increments." }
+      return {
+        ok: false,
+        error: "Max points must be a non-negative number in half-point increments."
+      }
     }
     maxBodyVKole = parsed
   }
@@ -117,19 +125,37 @@ const validateManualResultInput = (body: ManualResultRequestBody): ValidationRes
   const note = typeof body.note === "string" && body.note.trim() ? body.note.trim() : null
 
   const leagueName =
-    typeof body.leagueName === "string" && body.leagueName.trim() ? body.leagueName.trim().replace(/\s+/g, " ") : null
+    typeof body.leagueName === "string" && body.leagueName.trim()
+      ? body.leagueName.trim().replace(/\s+/g, " ")
+      : null
   if (leagueName && leagueName.length > 120) {
     return { ok: false, error: "League name is too long." }
   }
 
   return {
     ok: true,
-    value: { teamId, teamName, quizDate: body.quizDate, orderInQuiz, points, doplnovacek, clenu, maxBodyVKole, tip56Question, pub, leagueName, note }
+    value: {
+      teamId,
+      teamName,
+      quizDate: body.quizDate,
+      orderInQuiz,
+      points,
+      doplnovacek,
+      clenu,
+      maxBodyVKole,
+      tip56Question,
+      pub,
+      leagueName,
+      note
+    }
   }
 }
 
 const isUniqueViolation = (error: unknown) =>
-  typeof error === "object" && error !== null && "code" in error && (error as { code?: unknown }).code === "23505"
+  typeof error === "object" &&
+  error !== null &&
+  "code" in error &&
+  (error as { code?: unknown }).code === "23505"
 
 export const onRequestGet = async ({ env, request }: Context) => {
   try {
@@ -303,7 +329,9 @@ export const onRequestPatch = async ({ env, request, waitUntil }: Context) => {
       tip56Question: typeof partial.tip56Question === "boolean" ? partial.tip56Question : undefined,
       pub: typeof partial.pub === "string" ? partial.pub.trim() || null : undefined,
       leagueName:
-        typeof partial.leagueName === "string" ? partial.leagueName.trim().replace(/\s+/g, " ") || null : undefined,
+        typeof partial.leagueName === "string"
+          ? partial.leagueName.trim().replace(/\s+/g, " ") || null
+          : undefined,
       note: typeof partial.note === "string" ? partial.note.trim() || null : undefined
     })
 

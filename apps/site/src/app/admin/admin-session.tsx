@@ -38,7 +38,7 @@ const AdminSessionProvider = ({ children }: { children: ReactNode }) => {
     const response = await fetch("/api/admin/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password }),
+      body: JSON.stringify({ password })
     })
 
     if (!response.ok) {

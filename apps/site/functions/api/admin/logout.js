@@ -5,8 +5,8 @@ export const onRequestPost = async () => {
     { authenticated: false },
     {
       headers: {
-        "Set-Cookie": clearSessionCookie,
-      },
-    },
+        "Set-Cookie": clearSessionCookie
+      }
+    }
   )
 }

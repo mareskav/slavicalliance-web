@@ -210,7 +210,11 @@ const NameHint = ({
     return (
       <span className="text-xs text-amber-200">
         Myslel jsi{" "}
-        <button type="button" onClick={() => onPick(match.name)} className="font-semibold underline">
+        <button
+          type="button"
+          onClick={() => onPick(match.name)}
+          className="font-semibold underline"
+        >
           {match.name}
         </button>
         ? Jinak se uloží jako nové.
@@ -218,7 +222,9 @@ const NameHint = ({
     )
   }
 
-  return <span className="text-xs text-sky-200/80">+ nový název ({noun}) — vytvoří se po uložení</span>
+  return (
+    <span className="text-xs text-sky-200/80">+ nový název ({noun}) — vytvoří se po uložení</span>
+  )
 }
 
 // One field layout for both the "new result" form and inline editing, so the two stay identical.
@@ -244,7 +250,12 @@ const ResultFormFields = ({
     <>
       <label className={`${labelClass} col-span-2`}>
         Tým *
-        <select value={form.teamSelection} onChange={update("teamSelection")} className={inputClass} required>
+        <select
+          value={form.teamSelection}
+          onChange={update("teamSelection")}
+          className={inputClass}
+          required
+        >
           <option value="" disabled>
             Vyberte tým
           </option>
@@ -279,7 +290,13 @@ const ResultFormFields = ({
 
       <label className={labelClass}>
         Datum kvízu *
-        <input type="date" value={form.quizDate} onChange={update("quizDate")} className={inputClass} required />
+        <input
+          type="date"
+          value={form.quizDate}
+          onChange={update("quizDate")}
+          className={inputClass}
+          required
+        />
       </label>
 
       <label className={labelClass}>
@@ -296,7 +313,13 @@ const ResultFormFields = ({
 
       <label className={labelClass}>
         Body
-        <input type="text" inputMode="decimal" value={form.points} onChange={update("points")} className={inputClass} />
+        <input
+          type="text"
+          inputMode="decimal"
+          value={form.points}
+          onChange={update("points")}
+          className={inputClass}
+        />
       </label>
 
       <label className={labelClass}>
@@ -336,7 +359,9 @@ const ResultFormFields = ({
         <input
           type="checkbox"
           checked={form.tip56Question}
-          onChange={(event) => setForm((prev) => ({ ...prev, tip56Question: event.target.checked }))}
+          onChange={(event) =>
+            setForm((prev) => ({ ...prev, tip56Question: event.target.checked }))
+          }
           className="h-5 w-5 accent-sky-300"
         />
         56. otázka
@@ -344,7 +369,13 @@ const ResultFormFields = ({
 
       <label className={`${labelClass} col-span-2 sm:col-span-2`}>
         Hospoda
-        <input type="text" list="pub-names-list" value={form.pub} onChange={update("pub")} className={inputClass} />
+        <input
+          type="text"
+          list="pub-names-list"
+          value={form.pub}
+          onChange={update("pub")}
+          className={inputClass}
+        />
         <NameHint
           value={form.pub}
           known={pubNames}
@@ -473,7 +504,9 @@ const ManualResultsPanel = () => {
   const rememberNames = (pub: string, leagueName: string) => {
     const add = (list: string[], value: string) => {
       const trimmed = value.trim().replace(/\s+/g, " ")
-      return trimmed && !list.includes(trimmed) ? [...list, trimmed].sort((a, b) => a.localeCompare(b, "cs")) : list
+      return trimmed && !list.includes(trimmed)
+        ? [...list, trimmed].sort((a, b) => a.localeCompare(b, "cs"))
+        : list
     }
     setPubNames((prev) => add(prev, pub))
     setLeagueNames((prev) => add(prev, leagueName))
@@ -486,15 +519,15 @@ const ManualResultsPanel = () => {
 
     const selectedTeam = resolveSelectedTeam(form)
     if (!selectedTeam) {
-      setError(
-        form.teamSelection === CUSTOM_TEAM_VALUE
-          ? "Zadejte název týmu."
-          : "Vyberte tým."
-      )
+      setError(form.teamSelection === CUSTOM_TEAM_VALUE ? "Zadejte název týmu." : "Vyberte tým.")
       return
     }
 
-    if ([form.orderInQuiz, form.points, form.doplnovacek, form.clenu, form.maxBodyVKole].some((value) => Number.isNaN(parseOptionalNumber(value)))) {
+    if (
+      [form.orderInQuiz, form.points, form.doplnovacek, form.clenu, form.maxBodyVKole].some(
+        (value) => Number.isNaN(parseOptionalNumber(value))
+      )
+    ) {
       setError("Pořadí, body, doplňovačky, max a počet členů musí být číslo.")
       return
     }
@@ -611,14 +644,20 @@ const ManualResultsPanel = () => {
     const selectedTeam = resolveSelectedTeam(editForm)
     if (!selectedTeam) {
       setError(
-        editForm.teamSelection === CUSTOM_TEAM_VALUE
-          ? "Zadejte název týmu."
-          : "Vyberte tým."
+        editForm.teamSelection === CUSTOM_TEAM_VALUE ? "Zadejte název týmu." : "Vyberte tým."
       )
       return
     }
 
-    if ([editForm.orderInQuiz, editForm.points, editForm.doplnovacek, editForm.clenu, editForm.maxBodyVKole].some((value) => Number.isNaN(parseOptionalNumber(value)))) {
+    if (
+      [
+        editForm.orderInQuiz,
+        editForm.points,
+        editForm.doplnovacek,
+        editForm.clenu,
+        editForm.maxBodyVKole
+      ].some((value) => Number.isNaN(parseOptionalNumber(value)))
+    ) {
       setError("Pořadí, body a doplňovačky musí být číslo.")
       return
     }
@@ -770,7 +809,12 @@ const ManualResultsPanel = () => {
       {notice ? (
         <div className="flex items-start justify-between gap-3 rounded-md border border-emerald-300/30 bg-emerald-950/80 px-3 py-2 text-sm text-emerald-100">
           <span>{notice}</span>
-          <button type="button" onClick={() => setNotice("")} aria-label="Zavřít" className="shrink-0 px-1 text-emerald-100/70 hover:text-emerald-50">
+          <button
+            type="button"
+            onClick={() => setNotice("")}
+            aria-label="Zavřít"
+            className="shrink-0 px-1 text-emerald-100/70 hover:text-emerald-50"
+          >
             ✕
           </button>
         </div>
@@ -778,10 +822,10 @@ const ManualResultsPanel = () => {
 
       <p className="rounded-md border border-amber-300/24 bg-amber-500/10 px-3 py-2 text-sm text-amber-100">
         Ručně zadaný výsledek se hned zobrazí na stránce Slavic Alliance (či zvoleného týmu) s
-        ostatními výsledky. Do žebříčků lig (Praha finále, dlouhodobé i speciální ligy) se ale
-        ZATÍM nezapočítává — historicky zatím neumíme dopočítat, do které ligy a kola by patřil,
-        proto je vidět jen u konkrétního týmu. Pokud se stejný kvíz později stáhne automaticky,
-        zobrazí se jen automatický záznam (ručně zadaný zůstane uložený, jen skrytý).
+        ostatními výsledky. Do žebříčků lig (Praha finále, dlouhodobé i speciální ligy) se ale ZATÍM
+        nezapočítává — historicky zatím neumíme dopočítat, do které ligy a kola by patřil, proto je
+        vidět jen u konkrétního týmu. Pokud se stejný kvíz později stáhne automaticky, zobrazí se
+        jen automatický záznam (ručně zadaný zůstane uložený, jen skrytý).
       </p>
 
       <form
@@ -790,7 +834,13 @@ const ManualResultsPanel = () => {
       >
         <h2 className="col-span-full text-base font-semibold text-white">Nový výsledek</h2>
 
-        <ResultFormFields form={form} setForm={setForm} teamOptions={teams} pubNames={pubNames} leagueNames={leagueNames} />
+        <ResultFormFields
+          form={form}
+          setForm={setForm}
+          teamOptions={teams}
+          pubNames={pubNames}
+          leagueNames={leagueNames}
+        />
 
         <datalist id="pub-names-list">
           {pubNames.map((pubName) => (
@@ -835,7 +885,9 @@ const ManualResultsPanel = () => {
         {loading && results.length === 0 ? (
           <p className="p-4 text-sm text-white/58">Načítání...</p>
         ) : visibleResults.length === 0 ? (
-          <p className="p-4 text-sm text-white/58">Pro tento tým zatím nejsou žádné ručně zadané výsledky.</p>
+          <p className="p-4 text-sm text-white/58">
+            Pro tento tým zatím nejsou žádné ručně zadané výsledky.
+          </p>
         ) : (
           <>
             {/* Card layout avoids sideways-scrolling a wide table on narrow screens. */}
@@ -850,16 +902,25 @@ const ManualResultsPanel = () => {
                     {renderEditActions(result)}
                   </div>
                 ) : (
-                  <div key={result.id} className="rounded-md border border-white/12 bg-white/[0.02]">
+                  <div
+                    key={result.id}
+                    className="rounded-md border border-white/12 bg-white/[0.02]"
+                  >
                     <div className="flex items-center justify-between gap-3 border-b border-white/8 px-3 py-2.5">
                       <div className="min-w-0">
                         {showTeamColumn ? (
-                          <div className="truncate text-sm font-semibold text-white/72">{result.teamName}</div>
+                          <div className="truncate text-sm font-semibold text-white/72">
+                            {result.teamName}
+                          </div>
                         ) : null}
-                        <div className="text-lg font-bold leading-6 text-white">{formatDate(result.quizDate)}</div>
+                        <div className="text-lg font-bold leading-6 text-white">
+                          {formatDate(result.quizDate)}
+                        </div>
                         <div className="truncate text-sm text-white/58">{result.pub ?? "-"}</div>
                         {result.leagueName ? (
-                          <div className="truncate text-sm text-sky-200/80">{result.leagueName}</div>
+                          <div className="truncate text-sm text-sky-200/80">
+                            {result.leagueName}
+                          </div>
                         ) : null}
                         {result.supersededByScraped ? <SupersededBadge /> : null}
                       </div>
@@ -868,31 +929,45 @@ const ManualResultsPanel = () => {
                     <div className="grid grid-cols-3 gap-x-3 gap-y-3 px-3 py-3">
                       <div>
                         <div className="text-xs text-white/45">Pořadí</div>
-                        <div className="text-base font-semibold text-white">{result.orderInQuiz !== null ? `${result.orderInQuiz}.` : "-"}</div>
+                        <div className="text-base font-semibold text-white">
+                          {result.orderInQuiz !== null ? `${result.orderInQuiz}.` : "-"}
+                        </div>
                       </div>
                       <div>
                         <div className="text-xs text-white/45">Body</div>
-                        <div className="text-base font-semibold text-white">{result.points ?? "-"}</div>
+                        <div className="text-base font-semibold text-white">
+                          {result.points ?? "-"}
+                        </div>
                       </div>
                       <div>
                         <div className="text-xs text-white/45">Doplňovačky</div>
-                        <div className="text-base font-semibold text-white">{result.doplnovacek ?? "-"}</div>
+                        <div className="text-base font-semibold text-white">
+                          {result.doplnovacek ?? "-"}
+                        </div>
                       </div>
                       <div>
                         <div className="text-xs text-white/45">Max v kole</div>
-                        <div className="text-base font-semibold text-white">{result.maxBodyVKole ?? "-"}</div>
+                        <div className="text-base font-semibold text-white">
+                          {result.maxBodyVKole ?? "-"}
+                        </div>
                       </div>
                       <div>
                         <div className="text-xs text-white/45">Členů</div>
-                        <div className="text-base font-semibold text-white">{result.clenu ?? "-"}</div>
+                        <div className="text-base font-semibold text-white">
+                          {result.clenu ?? "-"}
+                        </div>
                       </div>
                       <div>
                         <div className="text-xs text-white/45">56. otázka</div>
-                        <div className="text-base font-semibold text-white">{result.tip56Question ? <span className="text-amber-200">★</span> : "-"}</div>
+                        <div className="text-base font-semibold text-white">
+                          {result.tip56Question ? <span className="text-amber-200">★</span> : "-"}
+                        </div>
                       </div>
                     </div>
                     {result.note ? (
-                      <div className="border-t border-white/8 px-3 py-2 text-sm text-white/58">{result.note}</div>
+                      <div className="border-t border-white/8 px-3 py-2 text-sm text-white/58">
+                        {result.note}
+                      </div>
                     ) : null}
                   </div>
                 )
@@ -930,14 +1005,26 @@ const ManualResultsPanel = () => {
                       </tr>
                     ) : (
                       <tr key={result.id}>
-                        <td className="whitespace-nowrap px-3 py-2 text-white">{formatDate(result.quizDate)}</td>
-                        {showTeamColumn ? <td className="px-3 py-2 text-white">{result.teamName}</td> : null}
-                        <td className="px-3 py-2 text-right text-white">{result.orderInQuiz !== null ? `${result.orderInQuiz}.` : "-"}</td>
+                        <td className="whitespace-nowrap px-3 py-2 text-white">
+                          {formatDate(result.quizDate)}
+                        </td>
+                        {showTeamColumn ? (
+                          <td className="px-3 py-2 text-white">{result.teamName}</td>
+                        ) : null}
+                        <td className="px-3 py-2 text-right text-white">
+                          {result.orderInQuiz !== null ? `${result.orderInQuiz}.` : "-"}
+                        </td>
                         <td className="px-3 py-2 text-right text-white">{result.points ?? "-"}</td>
-                        <td className="px-3 py-2 text-right text-white">{result.doplnovacek ?? "-"}</td>
-                        <td className="px-3 py-2 text-right text-white">{result.maxBodyVKole ?? "-"}</td>
+                        <td className="px-3 py-2 text-right text-white">
+                          {result.doplnovacek ?? "-"}
+                        </td>
+                        <td className="px-3 py-2 text-right text-white">
+                          {result.maxBodyVKole ?? "-"}
+                        </td>
                         <td className="px-3 py-2 text-right text-white">{result.clenu ?? "-"}</td>
-                        <td className="px-3 py-2 text-center text-amber-200">{result.tip56Question ? "★" : ""}</td>
+                        <td className="px-3 py-2 text-center text-amber-200">
+                          {result.tip56Question ? "★" : ""}
+                        </td>
                         <td className="px-3 py-2 text-white/78">
                           {result.pub ?? "-"}
                           {result.supersededByScraped ? <SupersededBadge /> : null}

@@ -1,15 +1,13 @@
 import { spawn } from "node:child_process"
 
-const commands = [
-  { name: "site", args: ["--workspace", "apps/site", "run", "dev"] },
-]
+const commands = [{ name: "site", args: ["--workspace", "apps/site", "run", "dev"] }]
 
 const npmExecPath = process.env.npm_execpath
 const npmCommand = npmExecPath ? process.execPath : process.platform === "win32" ? "npm.cmd" : "npm"
 const children = commands.map((command) => {
   const child = spawn(npmCommand, npmExecPath ? [npmExecPath, ...command.args] : command.args, {
     stdio: "inherit",
-    shell: false,
+    shell: false
   })
 
   child.on("exit", (code, signal) => {

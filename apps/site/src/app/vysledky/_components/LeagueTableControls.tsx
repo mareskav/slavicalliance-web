@@ -51,7 +51,16 @@ export const LeagueTableControls = ({
           {leagueCutOptions.map((option) => (
             <Link
               key={option}
-              href={getLeagueCutsHref(teamName, pageSize, sort, direction, option, selectedRoundCount, currentPage, leagueId)}
+              href={getLeagueCutsHref(
+                teamName,
+                pageSize,
+                sort,
+                direction,
+                option,
+                selectedRoundCount,
+                currentPage,
+                leagueId
+              )}
               scroll={false}
               aria-current={option === cutCount ? "true" : undefined}
               className={`inline-flex min-w-9 items-center justify-center rounded-md px-2 text-sm font-semibold transition ${

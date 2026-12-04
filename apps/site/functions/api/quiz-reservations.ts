@@ -16,7 +16,9 @@ interface Context {
 // (replaces the unstable_cache of the old Next route).
 export const onRequestGet = async ({ env, request, waitUntil }: Context) => {
   const cache = (caches as unknown as { default: Cache }).default
-  const cacheKey = new Request(new URL(request.url).origin + "/api/quiz-reservations", { method: "GET" })
+  const cacheKey = new Request(new URL(request.url).origin + "/api/quiz-reservations", {
+    method: "GET"
+  })
   const cached = await cache.match(cacheKey)
 
   if (cached) {
@@ -29,7 +31,10 @@ export const onRequestGet = async ({ env, request, waitUntil }: Context) => {
       getUpcomingQuizReservations(),
       getTopTeamsNextReservations()
     ])
-    const response = json({ reservations, topTeams }, { headers: { "Cache-Control": cacheControl } })
+    const response = json(
+      { reservations, topTeams },
+      { headers: { "Cache-Control": cacheControl } }
+    )
 
     waitUntil(cache.put(cacheKey, response.clone()))
     return response

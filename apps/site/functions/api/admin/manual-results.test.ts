@@ -4,9 +4,15 @@ const { queryManualResultsDatabase } = vi.hoisted(() => ({
   queryManualResultsDatabase: vi.fn()
 }))
 
-vi.mock("../../../../../packages/results-data/src/manual-results-db", () => ({ queryManualResultsDatabase }))
+vi.mock("../../../../../packages/results-data/src/manual-results-db", () => ({
+  queryManualResultsDatabase
+}))
 
-const { onRequestGet: GET, onRequestPost: POST, onRequestPatch: PATCH } = await import("./manual-results")
+const {
+  onRequestGet: GET,
+  onRequestPost: POST,
+  onRequestPatch: PATCH
+} = await import("./manual-results")
 
 const secret = "test-secret"
 const env = { SESSION_SECRET: secret, DATABASE_URL_RW: "postgres://test" }
@@ -28,7 +34,9 @@ const sign = async (value: string) => {
 }
 
 const cookieFor = async (role: "admin") => {
-  const payload = base64UrlEncode(JSON.stringify({ role, exp: Math.floor(Date.now() / 1000) + 1000 }))
+  const payload = base64UrlEncode(
+    JSON.stringify({ role, exp: Math.floor(Date.now() / 1000) + 1000 })
+  )
   const signature = await sign(payload)
   return `sa_admin_session=${payload}.${signature}`
 }
@@ -118,7 +126,10 @@ describe("manual-results route", () => {
       queryManualResultsDatabase.mockResolvedValueOnce({ rows: [manualRow] })
       const cookie = await cookieFor("admin")
 
-      const response = await POST({ env, request: buildRequest("POST", { cookie, body: validBody }) })
+      const response = await POST({
+        env,
+        request: buildRequest("POST", { cookie, body: validBody })
+      })
 
       expect(response.status).toBe(201)
       expect(queryManualResultsDatabase).toHaveBeenCalledTimes(1)
@@ -145,7 +156,10 @@ describe("manual-results route", () => {
 
       const response = await POST({
         env,
-        request: buildRequest("POST", { cookie, body: { ...validBody, leagueName: "x".repeat(121) } })
+        request: buildRequest("POST", {
+          cookie,
+          body: { ...validBody, leagueName: "x".repeat(121) }
+        })
       })
 
       expect(response.status).toBe(400)
@@ -155,7 +169,14 @@ describe("manual-results route", () => {
     it("rejects a request with the wrong Origin header", async () => {
       const cookie = await cookieFor("admin")
 
-      const response = await POST({ env, request: buildRequest("POST", { cookie, origin: "https://evil.example.com", body: validBody }) })
+      const response = await POST({
+        env,
+        request: buildRequest("POST", {
+          cookie,
+          origin: "https://evil.example.com",
+          body: validBody
+        })
+      })
 
       expect(response.status).toBe(403)
       expect(queryManualResultsDatabase).not.toHaveBeenCalled()
@@ -165,7 +186,10 @@ describe("manual-results route", () => {
       const cookie = await cookieFor("admin")
       const future = new Date(Date.now() + 1000 * 60 * 60 * 24 * 30).toISOString().slice(0, 10)
 
-      const response = await POST({ env, request: buildRequest("POST", { cookie, body: { ...validBody, quizDate: future } }) })
+      const response = await POST({
+        env,
+        request: buildRequest("POST", { cookie, body: { ...validBody, quizDate: future } })
+      })
 
       expect(response.status).toBe(400)
       expect(queryManualResultsDatabase).not.toHaveBeenCalled()
@@ -174,7 +198,10 @@ describe("manual-results route", () => {
     it("rejects non-numeric points with 400", async () => {
       const cookie = await cookieFor("admin")
 
-      const response = await POST({ env, request: buildRequest("POST", { cookie, body: { ...validBody, points: "not-a-number" } }) })
+      const response = await POST({
+        env,
+        request: buildRequest("POST", { cookie, body: { ...validBody, points: "not-a-number" } })
+      })
 
       expect(response.status).toBe(400)
       expect(queryManualResultsDatabase).not.toHaveBeenCalled()
@@ -183,7 +210,10 @@ describe("manual-results route", () => {
     it("rejects points that aren't a half-point increment with 400", async () => {
       const cookie = await cookieFor("admin")
 
-      const response = await POST({ env, request: buildRequest("POST", { cookie, body: { ...validBody, points: 80.3 } }) })
+      const response = await POST({
+        env,
+        request: buildRequest("POST", { cookie, body: { ...validBody, points: 80.3 } })
+      })
 
       expect(response.status).toBe(400)
       expect(queryManualResultsDatabase).not.toHaveBeenCalled()
@@ -193,7 +223,10 @@ describe("manual-results route", () => {
       queryManualResultsDatabase.mockResolvedValueOnce({ rows: [manualRow] })
       const cookie = await cookieFor("admin")
 
-      const response = await POST({ env, request: buildRequest("POST", { cookie, body: { ...validBody, points: 80.5 } }) })
+      const response = await POST({
+        env,
+        request: buildRequest("POST", { cookie, body: { ...validBody, points: 80.5 } })
+      })
 
       expect(response.status).toBe(201)
     })
@@ -201,7 +234,10 @@ describe("manual-results route", () => {
     it("rejects a non-integer doplnovacek with 400", async () => {
       const cookie = await cookieFor("admin")
 
-      const response = await POST({ env, request: buildRequest("POST", { cookie, body: { ...validBody, doplnovacek: 2.5 } }) })
+      const response = await POST({
+        env,
+        request: buildRequest("POST", { cookie, body: { ...validBody, doplnovacek: 2.5 } })
+      })
 
       expect(response.status).toBe(400)
       expect(queryManualResultsDatabase).not.toHaveBeenCalled()
@@ -210,7 +246,10 @@ describe("manual-results route", () => {
     it("rejects an empty team name with 400", async () => {
       const cookie = await cookieFor("admin")
 
-      const response = await POST({ env, request: buildRequest("POST", { cookie, body: { ...validBody, teamName: "" } }) })
+      const response = await POST({
+        env,
+        request: buildRequest("POST", { cookie, body: { ...validBody, teamName: "" } })
+      })
 
       expect(response.status).toBe(400)
       expect(queryManualResultsDatabase).not.toHaveBeenCalled()
@@ -219,10 +258,15 @@ describe("manual-results route", () => {
     it("surfaces a mocked unique-violation as 409", async () => {
       const cookie = await cookieFor("admin")
       queryManualResultsDatabase.mockRejectedValueOnce(
-        Object.assign(new Error("duplicate key value violates unique constraint"), { code: "23505" })
+        Object.assign(new Error("duplicate key value violates unique constraint"), {
+          code: "23505"
+        })
       )
 
-      const response = await POST({ env, request: buildRequest("POST", { cookie, body: validBody }) })
+      const response = await POST({
+        env,
+        request: buildRequest("POST", { cookie, body: validBody })
+      })
       const body = await response.json()
 
       expect(response.status).toBe(409)
@@ -232,7 +276,10 @@ describe("manual-results route", () => {
 
   describe("PATCH", () => {
     it("rejects when there is no session", async () => {
-      const response = await PATCH({ env, request: buildRequest("PATCH", { body: { id: "1", action: "reject" } }) })
+      const response = await PATCH({
+        env,
+        request: buildRequest("PATCH", { body: { id: "1", action: "reject" } })
+      })
 
       expect(response.status).toBe(401)
       expect(queryManualResultsDatabase).not.toHaveBeenCalled()
@@ -241,11 +288,14 @@ describe("manual-results route", () => {
     it("rejects a request with the wrong Origin header", async () => {
       const cookie = await cookieFor("admin")
 
-      const response = await PATCH({ env, request: buildRequest("PATCH", {
+      const response = await PATCH({
+        env,
+        request: buildRequest("PATCH", {
           cookie,
           origin: "https://evil.example.com",
           body: { id: "1", action: "reject" }
-        }) })
+        })
+      })
 
       expect(response.status).toBe(403)
       expect(queryManualResultsDatabase).not.toHaveBeenCalled()
@@ -257,7 +307,10 @@ describe("manual-results route", () => {
       })
       const cookie = await cookieFor("admin")
 
-      const response = await PATCH({ env, request: buildRequest("PATCH", { cookie, body: { id: "1", action: "reject" } }) })
+      const response = await PATCH({
+        env,
+        request: buildRequest("PATCH", { cookie, body: { id: "1", action: "reject" } })
+      })
       const body = await response.json()
 
       expect(response.status).toBe(200)
@@ -272,7 +325,10 @@ describe("manual-results route", () => {
       queryManualResultsDatabase.mockResolvedValueOnce({ rows: [] })
       const cookie = await cookieFor("admin")
 
-      const response = await PATCH({ env, request: buildRequest("PATCH", { cookie, body: { id: "999", action: "reject" } }) })
+      const response = await PATCH({
+        env,
+        request: buildRequest("PATCH", { cookie, body: { id: "999", action: "reject" } })
+      })
 
       expect(response.status).toBe(404)
     })
@@ -288,7 +344,10 @@ describe("manual-results route", () => {
     it("rejects points that aren't a half-point increment with 400", async () => {
       const cookie = await cookieFor("admin")
 
-      const response = await PATCH({ env, request: buildRequest("PATCH", { cookie, body: { ...validEditBody, points: 80.3 } }) })
+      const response = await PATCH({
+        env,
+        request: buildRequest("PATCH", { cookie, body: { ...validEditBody, points: 80.3 } })
+      })
 
       expect(response.status).toBe(400)
       expect(queryManualResultsDatabase).not.toHaveBeenCalled()
@@ -300,7 +359,10 @@ describe("manual-results route", () => {
       queryManualResultsDatabase.mockResolvedValueOnce({ rows: [manualRow] })
       const cookie = await cookieFor("admin")
 
-      const response = await PATCH({ env, request: buildRequest("PATCH", { cookie, body: { ...validEditBody, points: 80.5 } }) })
+      const response = await PATCH({
+        env,
+        request: buildRequest("PATCH", { cookie, body: { ...validEditBody, points: 80.5 } })
+      })
 
       expect(response.status).toBe(200)
     })
@@ -308,7 +370,10 @@ describe("manual-results route", () => {
     it("rejects a non-integer doplnovacek with 400", async () => {
       const cookie = await cookieFor("admin")
 
-      const response = await PATCH({ env, request: buildRequest("PATCH", { cookie, body: { ...validEditBody, doplnovacek: 2.5 } }) })
+      const response = await PATCH({
+        env,
+        request: buildRequest("PATCH", { cookie, body: { ...validEditBody, doplnovacek: 2.5 } })
+      })
 
       expect(response.status).toBe(400)
       expect(queryManualResultsDatabase).not.toHaveBeenCalled()

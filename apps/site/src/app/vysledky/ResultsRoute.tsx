@@ -13,7 +13,12 @@ import {
   type TeamResultsSnapshot
 } from "@repo/results-data/snapshot-paths"
 import type { TeamSummary } from "@repo/results-data/quiz-results"
-import { getLeagueCutCount, getLeagueSortKey, getSortDirection, getTeamSortKey } from "./_lib/navigation"
+import {
+  getLeagueCutCount,
+  getLeagueSortKey,
+  getSortDirection,
+  getTeamSortKey
+} from "./_lib/navigation"
 import { useSnapshot } from "./_lib/snapshots-client"
 import type { ResultView } from "./_lib/types"
 import { ResultsLoadingSkeleton } from "./_components/ResultsLoadingSkeleton"
@@ -51,7 +56,9 @@ const getSelectedSummary = (teams: TeamSummary[], params: URLSearchParams) => {
       ? teams.find((candidate) => candidate.teamId === null && candidate.teamName === team)
       : undefined) ??
     (requestedTeamId !== null && team
-      ? teams.find((candidate) => candidate.teamId === requestedTeamId && candidate.teamName === team)
+      ? teams.find(
+          (candidate) => candidate.teamId === requestedTeamId && candidate.teamName === team
+        )
       : undefined) ??
     (team ? teams.find((candidate) => candidate.teamName === team) : undefined) ??
     fallbackTeam
@@ -94,12 +101,17 @@ export const ResultsRoute = ({ forceView }: { forceView?: "league" }) => {
   const activeView: ResultView =
     view === "special" ? "special" : team && view !== "league" ? "team" : "league"
 
-  const needsLeagueCanonicalRedirect = !forceView && (view === "league" || view === "special") && !!team
+  const needsLeagueCanonicalRedirect =
+    !forceView && (view === "league" || view === "special") && !!team
   const index = useSnapshot<ResultsIndexSnapshot>(indexSnapshotPath)
 
   const selectedSummary =
-    activeView === "team" && index.data ? getSelectedSummary(index.data.teams, searchParams) : undefined
-  const teamCanonicalHref = selectedSummary ? getTeamCanonicalHref(selectedSummary, searchParams) : null
+    activeView === "team" && index.data
+      ? getSelectedSummary(index.data.teams, searchParams)
+      : undefined
+  const teamCanonicalHref = selectedSummary
+    ? getTeamCanonicalHref(selectedSummary, searchParams)
+    : null
 
   const leagueList = activeView === "special" ? index.data?.specialLeagues : index.data?.leagues
   const requestedLeagueId = Number(searchParams.get("leagueId"))
@@ -109,14 +121,19 @@ export const ResultsRoute = ({ forceView }: { forceView?: "league" }) => {
   const redirectHref = needsLeagueCanonicalRedirect
     ? (() => {
         const canonical = new URLSearchParams({ view: view as string })
-        copyParams(searchParams, ["page", "pageSize", "sort", "dir", "cuts", "rounds", "leagueId"], canonical)
+        copyParams(
+          searchParams,
+          ["page", "pageSize", "sort", "dir", "cuts", "rounds", "leagueId"],
+          canonical
+        )
         return `/vysledky?${canonical.toString()}`
       })()
     : teamCanonicalHref
 
   const dataPath = (() => {
     if (redirectHref || !index.data) return null
-    if (activeView === "team") return selectedSummary ? teamSnapshotPath(selectedSummary.teamKey) : null
+    if (activeView === "team")
+      return selectedSummary ? teamSnapshotPath(selectedSummary.teamKey) : null
     if (!effectiveLeague) return null
     return activeView === "special"
       ? specialLeagueSnapshotPath(effectiveLeague.leagueId)

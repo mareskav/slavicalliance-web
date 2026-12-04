@@ -199,7 +199,8 @@ const loadTeamSummaries = async (names?: string[]): Promise<TeamSummary[]> => {
     best_points: number
     best_place: number
     duplicate_name_count: number
-  }>(`
+  }>(
+    `
     with combined as (
       select
         team_id,
@@ -254,7 +255,9 @@ const loadTeamSummaries = async (names?: string[]): Promise<TeamSummary[]> => {
       count(*) over (partition by team_name)::int as duplicate_name_count
     from team_summaries
     order by team_name, team_id nulls last
-  `, [names ?? null])
+  `,
+    [names ?? null]
+  )
 
   return result.rows.map((row) => ({
     teamId: row.team_id,
@@ -374,9 +377,7 @@ const loadLatestQuizResultsUpdate = async () => {
     `select max(updated_at) as last_result_date from public.quiz_results`
   )
 
-  return result.rows[0]?.last_result_date
-    ? result.rows[0].last_result_date.toISOString()
-    : null
+  return result.rows[0]?.last_result_date ? result.rows[0].last_result_date.toISOString() : null
 }
 
 // A handful of historical `quiz_results.pub` values are actually event/league
@@ -387,7 +388,7 @@ const NON_PUB_NAMES = [
   "Finále Praha",
   "Kvízový pohár FINÁLE",
   "Praha a Střední Čechy finále podzim 2019",
-  "Univerzitní kvíz PRAHA Finále",
+  "Univerzitní kvíz PRAHA Finále"
 ]
 
 const loadKnownPubNames = async (): Promise<string[]> => {
@@ -588,7 +589,7 @@ const NON_LEAGUE_PUBS: Record<string, string[]> = {
     "pivovarská pivnice frankies",
     "pivovarský dvůr",
     "univerzitní kvíz uk"
-  ],
+  ]
 }
 
 const leagueMembershipFilter = (resultsAlias: string) => `
@@ -666,7 +667,10 @@ const queryWithLeagueMembership = async <Row extends QueryResultRow>(
   }
 
   try {
-    return await queryDatabase<Row>(buildQuery(leagueMembershipFilter(resultsAlias)), [...values, league.league_url])
+    return await queryDatabase<Row>(buildQuery(leagueMembershipFilter(resultsAlias)), [
+      ...values,
+      league.league_url
+    ])
   } catch (error) {
     // 42P01: table not created yet, 42501: read role not granted on it yet.
     const code = (error as { code?: string }).code
@@ -675,7 +679,9 @@ const queryWithLeagueMembership = async <Row extends QueryResultRow>(
       throw error
     }
 
-    console.warn(`quiz_league_teams unavailable (${code}); showing unfiltered standings for ${league.league_url}`)
+    console.warn(
+      `quiz_league_teams unavailable (${code}); showing unfiltered standings for ${league.league_url}`
+    )
 
     return queryDatabase<Row>(buildQuery(""), values)
   }
@@ -806,7 +812,9 @@ const loadLongTermLeagueStandings = async (
 }
 
 const loadSpecialLeagueSummaries = async (): Promise<LeagueSummary[]> => {
-  const result = await queryDatabase<LeagueRow>(specialLeagueCatalogueQuery, [aggregateLeagueNamePattern])
+  const result = await queryDatabase<LeagueRow>(specialLeagueCatalogueQuery, [
+    aggregateLeagueNamePattern
+  ])
   return result.rows.map(mapLeagueSummaryRow)
 }
 
@@ -818,7 +826,11 @@ const loadSpecialLeagueStandingRows = async (league: LeagueRow) => {
     team_pub: string | null
     duplicate_name_count: number
     league_results: LeagueResultPoints[]
-  }>(specialLeagueStandingQuery, [league.league_name.trim(), league.period_start, league.period_stop])
+  }>(specialLeagueStandingQuery, [
+    league.league_name.trim(),
+    league.period_start,
+    league.period_stop
+  ])
   return result.rows
 }
 
@@ -842,9 +854,10 @@ const loadSpecialLeagueStandings = async (
 ): Promise<LeagueStandings | null> => {
   const selectedLeagueId = parseLeagueId(leagueId)
   const summaries = await loadSpecialLeagueSummaries()
-  const summary = selectedLeagueId === null
-    ? summaries[0]
-    : summaries.find((candidate) => candidate.leagueId === selectedLeagueId)
+  const summary =
+    selectedLeagueId === null
+      ? summaries[0]
+      : summaries.find((candidate) => candidate.leagueId === selectedLeagueId)
   if (!summary) return null
   const league: LeagueRow = {
     id: summary.leagueId,

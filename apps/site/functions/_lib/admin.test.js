@@ -69,7 +69,10 @@ describe("admin session (apps/site)", () => {
   })
 
   it("rejects an unknown role", async () => {
-    const cookie = await buildCookie({ role: "superadmin", exp: Math.floor(Date.now() / 1000) + 1000 })
+    const cookie = await buildCookie({
+      role: "superadmin",
+      exp: Math.floor(Date.now() / 1000) + 1000
+    })
     const request = requestWithCookie(cookie)
 
     expect(await getSession(request, env)).toBeNull()

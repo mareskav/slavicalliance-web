@@ -8,7 +8,7 @@
 // league only penalises members above 8. The limit is not published per pub, so
 // only limits verified against the official table are listed (lower-cased pub name).
 const PUB_MEMBER_LIMITS: Record<string, number> = {
-  "dno pytle - vinohrady": 6,
+  "dno pytle - vinohrady": 6
 }
 const pubLimitCase = `case lower(trim(regexp_replace(trim(pub), '[[:space:]]+(PO|ÚT|ST|ČT|PÁ|SO|NE)$', '')))
 ${Object.entries(PUB_MEMBER_LIMITS)

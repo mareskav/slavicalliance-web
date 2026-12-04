@@ -1,11 +1,6 @@
 import type { TimelineEvent } from "@/lib/landing-parser"
 
-import {
-  AUTO_BASE_MS,
-  AUTO_MAX_MS,
-  AUTO_PER_CHAR_MS,
-  CARD_WIDTH
-} from "./constants"
+import { AUTO_BASE_MS, AUTO_MAX_MS, AUTO_PER_CHAR_MS, CARD_WIDTH } from "./constants"
 
 export const parsePlacement = (text: string): { place: number | null; label: string } => {
   if (text.startsWith("🥇")) return { place: 1, label: text.replace(/^🥇\s*/, "") }

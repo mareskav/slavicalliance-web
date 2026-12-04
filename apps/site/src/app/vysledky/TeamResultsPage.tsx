@@ -33,7 +33,9 @@ export const TeamResultsPage = ({
   const sortedResults = sortTeamResults(results, sort, direction)
   const totalPoints = results.reduce((sum, result) => sum + (result.points ?? 0), 0)
   const requestedPageSize = parsePositiveInt(requestedPageSizeValue, pageSizeOptions[0])
-  const pageSize = pageSizeOptions.includes(requestedPageSize) ? requestedPageSize : pageSizeOptions[0]
+  const pageSize = pageSizeOptions.includes(requestedPageSize)
+    ? requestedPageSize
+    : pageSizeOptions[0]
   const totalResults = results.length
   const totalPages = Math.max(1, Math.ceil(totalResults / pageSize))
   const currentPage = Math.min(parsePositiveInt(page, 1), totalPages)

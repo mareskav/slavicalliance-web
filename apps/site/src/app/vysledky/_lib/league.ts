@@ -40,7 +40,10 @@ const getLeaguePoints = (
 // written rules list members first): the highest score from a single quiz, then
 // fewer members over the counted rounds.
 const getLeagueMembers = (team: LeagueStandingTeam, selectedRoundCount: number) =>
-  getSelectedLeagueResults(team, selectedRoundCount).reduce((total, result) => total + (result.members ?? 0), 0)
+  getSelectedLeagueResults(team, selectedRoundCount).reduce(
+    (total, result) => total + (result.members ?? 0),
+    0
+  )
 
 const getBestQuizPoints = (team: LeagueStandingTeam, selectedRoundCount: number) =>
   Math.max(0, ...getSelectedLeagueResults(team, selectedRoundCount).map((result) => result.points))

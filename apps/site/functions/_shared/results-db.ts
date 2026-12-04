@@ -41,16 +41,19 @@ export const requestSnapshotPublish = async (env: ResultsEnv) => {
   const repo = env.GITHUB_REPO || "mareskav/slavicalliance-web"
 
   try {
-    const response = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/publish-results.yml/dispatches`, {
-      method: "POST",
-      headers: {
-        Accept: "application/vnd.github+json",
-        Authorization: `Bearer ${env.GITHUB_DISPATCH_TOKEN}`,
-        "User-Agent": "slavicalliance-site",
-        "X-GitHub-Api-Version": "2022-11-28"
-      },
-      body: JSON.stringify({ ref: "main" })
-    })
+    const response = await fetch(
+      `https://api.github.com/repos/${repo}/actions/workflows/publish-results.yml/dispatches`,
+      {
+        method: "POST",
+        headers: {
+          Accept: "application/vnd.github+json",
+          Authorization: `Bearer ${env.GITHUB_DISPATCH_TOKEN}`,
+          "User-Agent": "slavicalliance-site",
+          "X-GitHub-Api-Version": "2022-11-28"
+        },
+        body: JSON.stringify({ ref: "main" })
+      }
+    )
 
     if (!response.ok) {
       console.error("Snapshot publish dispatch failed:", response.status)

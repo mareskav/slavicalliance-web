@@ -1,4 +1,9 @@
-import { getTeamKey, getTeamResults, getTeamSummariesForNames, type TeamSummary } from "./quiz-results"
+import {
+  getTeamKey,
+  getTeamResults,
+  getTeamSummariesForNames,
+  type TeamSummary
+} from "./quiz-results"
 import {
   indexSnapshotPath,
   manifestPath,
@@ -27,7 +32,10 @@ const sha256 = async (text: string) => {
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("")
 }
 
-const compareTeams = (a: { teamName: string; teamId: number | null }, b: { teamName: string; teamId: number | null }) => {
+const compareTeams = (
+  a: { teamName: string; teamId: number | null },
+  b: { teamName: string; teamId: number | null }
+) => {
   const byName = a.teamName.localeCompare(b.teamName, "cs")
 
   if (byName !== 0) {
@@ -40,7 +48,11 @@ const compareTeams = (a: { teamName: string; teamId: number | null }, b: { teamN
 // Replaces the entries for `names` in the (already sorted) teams list, keeping
 // the rest of the order untouched. The DB collation may differ slightly from
 // localeCompare for new names; the next full publish restores the exact order.
-export const mergeTeamSummaries = (existing: TeamSummary[], names: string[], fresh: TeamSummary[]) => {
+export const mergeTeamSummaries = (
+  existing: TeamSummary[],
+  names: string[],
+  fresh: TeamSummary[]
+) => {
   const affected = new Set(names)
   const result: TeamSummary[] = []
   const pending = [...fresh].sort(compareTeams)
@@ -69,7 +81,9 @@ export const mergeTeamSummaries = (existing: TeamSummary[], names: string[], fre
 // results) - so a saved result shows up without a full GitHub-Actions publish.
 // Returns false when there is no index yet (the full publish will create it).
 export const refreshTeamSnapshots = async (bucket: SnapshotBucket, identities: TeamIdentity[]) => {
-  const unique = new Map(identities.map((identity) => [getTeamKey(identity.teamId, identity.teamName), identity]))
+  const unique = new Map(
+    identities.map((identity) => [getTeamKey(identity.teamId, identity.teamName), identity])
+  )
 
   if (unique.size === 0) {
     return true
@@ -85,14 +99,18 @@ export const refreshTeamSnapshots = async (bucket: SnapshotBucket, identities: T
   const [index, summaries, results] = await Promise.all([
     indexObject.text().then((text) => JSON.parse(text) as ResultsIndexSnapshot),
     getTeamSummariesForNames(names),
-    Promise.all([...unique.entries()].map(async ([teamKey, identity]) => [
-      teamKey,
-      await getTeamResults(identity.teamId, identity.teamName)
-    ] as const))
+    Promise.all(
+      [...unique.entries()].map(
+        async ([teamKey, identity]) =>
+          [teamKey, await getTeamResults(identity.teamId, identity.teamName)] as const
+      )
+    )
   ])
 
   const manifestObject = await bucket.get(manifestPath)
-  const manifest = manifestObject ? (JSON.parse(await manifestObject.text()) as Record<string, string>) : null
+  const manifest = manifestObject
+    ? (JSON.parse(await manifestObject.text()) as Record<string, string>)
+    : null
   const liveKeys = new Set(summaries.map((summary) => summary.teamKey))
 
   for (const [teamKey, teamResults] of results) {
@@ -105,7 +123,9 @@ export const refreshTeamSnapshots = async (bucket: SnapshotBucket, identities: T
     }
 
     const body = JSON.stringify(teamResults)
-    await bucket.put(path, body, { httpMetadata: { contentType: jsonType, cacheControl: snapshotCacheControl } })
+    await bucket.put(path, body, {
+      httpMetadata: { contentType: jsonType, cacheControl: snapshotCacheControl }
+    })
     if (manifest) manifest[path] = await sha256(body)
   }
 

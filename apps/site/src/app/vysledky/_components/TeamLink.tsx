@@ -40,7 +40,11 @@ export const TeamLink = ({
   }
 
   return (
-    <Link href={getViewHref("team", teamName, teamIdQuery)} onClick={handleClick} className={className}>
+    <Link
+      href={getViewHref("team", teamName, teamIdQuery)}
+      onClick={handleClick}
+      className={className}
+    >
       {children}
     </Link>
   )

@@ -40,7 +40,9 @@ export const LeagueSelect = ({
     const fallbackTitle = view === "special" ? "Speciály" : "Dlouhodobé soutěže"
     resultsNavigation?.beginDefaultResultsNavigation({
       activeView: view,
-      title: nextLeague ? formatLeagueName(nextLeague.leagueName, nextLeague.periodStart) : fallbackTitle
+      title: nextLeague
+        ? formatLeagueName(nextLeague.leagueName, nextLeague.periodStart)
+        : fallbackTitle
     })
 
     startTransition(() => {
@@ -71,7 +73,10 @@ export const LeagueSelect = ({
 
   return (
     <div className="flex w-full flex-col gap-3 rounded-lg border border-white/10 bg-white/4.5 p-4 shadow-2xl shadow-sky-950/10 sm:flex-row sm:items-center">
-      <label htmlFor="league-select" className="flex shrink-0 items-center gap-2 text-sm font-medium text-white/68">
+      <label
+        htmlFor="league-select"
+        className="flex shrink-0 items-center gap-2 text-sm font-medium text-white/68"
+      >
         <Trophy className="h-4 w-4 text-sky-100/72" />
         {label}
       </label>
@@ -87,7 +92,11 @@ export const LeagueSelect = ({
           className="h-10 w-full appearance-none truncate rounded-lg border border-white/10 bg-slate-950/55 px-3 pr-10 text-sm font-semibold text-white outline-none transition hover:border-sky-200/25 focus:border-sky-200/45 focus:ring-3 focus:ring-sky-200/15 disabled:cursor-wait disabled:opacity-70"
         >
           {leagues.map((league) => (
-            <option key={league.leagueId} value={league.leagueId} className="bg-slate-950 text-white">
+            <option
+              key={league.leagueId}
+              value={league.leagueId}
+              className="bg-slate-950 text-white"
+            >
               {formatLeagueName(league.leagueName, league.periodStart)}
             </option>
           ))}

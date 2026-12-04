@@ -136,7 +136,10 @@ export const TeamSelect = ({ teams, selectedTeamId, selectedTeamName }: TeamSele
 
   return (
     <div className="flex w-full flex-col gap-3 rounded-lg border border-white/10 bg-white/4.5 p-4 shadow-2xl shadow-sky-950/10 sm:flex-row sm:items-center">
-      <label htmlFor="team-select" className="flex shrink-0 items-center gap-2 text-sm font-medium text-white/68">
+      <label
+        htmlFor="team-select"
+        className="flex shrink-0 items-center gap-2 text-sm font-medium text-white/68"
+      >
         <Users className="h-4 w-4 text-sky-100/72" />
         Zobrazit tým
       </label>
@@ -220,7 +223,9 @@ export const TeamSelect = ({ teams, selectedTeamId, selectedTeamName }: TeamSele
                       selectTeam(team)
                     }}
                     className={`flex min-h-10 w-full items-center justify-between gap-3 rounded-md px-3 py-2 text-left text-sm transition ${
-                      isActive ? "bg-sky-100/14 text-white" : "text-white/76 hover:bg-white/7 hover:text-white"
+                      isActive
+                        ? "bg-sky-100/14 text-white"
+                        : "text-white/76 hover:bg-white/7 hover:text-white"
                     }`}
                   >
                     <span className="min-w-0">
