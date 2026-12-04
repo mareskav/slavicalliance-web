@@ -47,6 +47,9 @@ const normalize = (value: string) =>
   value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("cs-CZ")
 
 export const TeamReservationLookup = ({ teams }: Props) => {
+  // Reads today's date while rendering; React Compiler would keep it from an earlier render.
+  "use no memo"
+
   const [query, setQuery] = useState("")
   const [isOpen, setIsOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)

@@ -10,10 +10,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 const { queryMock } = vi.hoisted(() => ({ queryMock: vi.fn() }))
 
 vi.mock("pg", () => ({
-  Pool: vi.fn().mockImplementation(() => ({
-    query: queryMock,
-    on: vi.fn()
-  }))
+  // A constructor mock has to be a function, not an arrow.
+  Pool: vi.fn().mockImplementation(function () {
+    return { query: queryMock, on: vi.fn() }
+  })
 }))
 
 // Bypasses Next's request-scoped cache wrapper so every call reaches the
