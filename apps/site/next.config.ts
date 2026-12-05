@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: repoRoot
   },
+  // The shared library ships TypeScript sources.
+  transpilePackages: ["vasek-ui-components"],
   images: {
     unoptimized: true
   }
