@@ -65,7 +65,14 @@ export const SlavicAllianceFooter = ({
             © {new Date().getFullYear()} Slavic Alliance. Všechna práva vyhrazena.
           </p>
           <p className="flex items-center gap-1.5 text-xs text-white/28">
-            Vyrobil Vašek M. s <Heart className="h-3 w-3 fill-red-400/60 text-red-400/60" /> pro náš
+            Vyrobil{" "}
+            <a
+              href="https://mareska.xyz"
+              className="underline decoration-white/25 underline-offset-2 transition-colors hover:text-white"
+            >
+              Vašek M.
+            </a>{" "}
+            s <Heart className="h-3 w-3 fill-red-400/60 text-red-400/60" /> pro náš
             tým
           </p>
         </div>
