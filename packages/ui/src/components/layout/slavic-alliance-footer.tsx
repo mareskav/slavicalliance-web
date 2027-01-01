@@ -72,8 +72,7 @@ export const SlavicAllianceFooter = ({
             >
               Vašek M.
             </a>{" "}
-            s <Heart className="h-3 w-3 fill-red-400/60 text-red-400/60" /> pro náš
-            tým
+            s <Heart className="h-3 w-3 fill-red-400/60 text-red-400/60" /> pro náš tým
           </p>
         </div>
       </div>
